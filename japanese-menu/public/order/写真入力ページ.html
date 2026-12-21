@@ -1,0 +1,2595 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>1歳メモリアルキャンバス 注文プレビュー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Shippori+Mincho+B1:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box;}
+html { scroll-behavior: smooth;}
+body {
+margin: 0;
+font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", sans-serif;
+background: #f5efe6;
+color: #4b4238;
+padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 76px);
+}
+button, input, textarea { font: inherit;}
+button { cursor: pointer;}
+button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+outline: 3px solid rgba(138,154,139,.55); outline-offset: 2px;
+}
+
+.wrap { max-width: 1240px; margin: 0 auto; padding: 22px 18px 40px;}
+
+/* ---------- heading ---------- */
+.lead { max-width: 720px; margin: 4px 0 18px;}
+.lead h1 {
+font-family: "Shippori Mincho B1", serif;
+font-size: clamp(24px, 4.6vw, 36px);
+line-height: 1.35; margin: 0 0 8px; font-weight: 600; letter-spacing:.02em;
+}
+.lead p { margin: 0; font-size: 14.5px; line-height: 1.8; color: #776b5d;}
+.steps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;}
+.step {
+display: inline-flex; align-items: center; gap: 7px;
+background: #fffdf8; border: 1px solid #e6dac8; border-radius: 999px;
+padding: 6px 14px 6px 7px; font-size: 13px; font-weight: 700; color: #6b5d4c;
+}
+.step b {
+width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+background: #a8b8a5; color: #fff; font-size: 12px;
+}
+.step:nth-child(2) b { background: #c9a294;}
+.step:nth-child(3) b { background: #93a5b5;}
+
+/* ---------- layout ---------- */
+.layout { display: grid; gap: 20px; align-items: start;}
+@media (min-width: 980px) {
+.layout { grid-template-columns: 470px 1fr;}
+.preview-col { position: sticky; top: 18px; order: 2;}
+.form-col { order: 1;}
+body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));}
+.mobile-bar { display: none!important;}
+}
+
+.order-card { margin-bottom: 20px;}
+.order-card .hint, .order-card .body { margin-left: 0;}
+.order-card .field { max-width: 520px;}
+.page-footer {
+margin-top: 28px; padding-top: 16px; border-top: 1px solid #e6dac8;
+font-size: 12px; line-height: 1.9; color: #93826d;
+}
+.page-footer p { margin: 0;}
+
+.card {
+background: #fffdf8; border: 1px solid #e8dcc9; border-radius: 20px;
+padding: 20px; box-shadow: 0 6px 24px rgba(96,78,55,.07);
+}
+.card +.card { margin-top: 16px;}
+.card h2 {
+font-family: "Shippori Mincho B1", serif; font-size: 18px; margin: 0 0 4px; font-weight: 600;
+display: flex; align-items: center; gap: 10px;
+}
+.card h2 .num {
+width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center;
+background: #a8b8a5; color: #fff; font-size: 13px; font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 900;
+}
+.card .hint { font-size: 12.5px; color: #93826d; line-height: 1.7; margin: 0 0 14px 36px;}
+.card .body { margin-left: 0;}
+@media (min-width: 560px) {.card .body { margin-left: 36px;}}
+
+/* ---------- preview ---------- */
+.preview-head {
+display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 14px;
+}
+.preview-head h2 { font-family: "Shippori Mincho B1", serif; font-size: 18px; margin: 0; font-weight: 600;}
+.preview-head .size { font-size: 12px; color: #93826d; font-weight: 700; letter-spacing:.04em;}
+.preview-head .tap-note { font-size: 12px; color: #a08b6f; margin-left: auto;}
+
+.safe-guide {
+position: absolute; left: 4.4%; right: 4.4%; top: 5.45%; bottom: 5.45%;
+border: 1.5px dashed rgba(138,116,84,.45); border-radius: 2px;
+pointer-events: none; z-index: 6;
+}
+.safe-guide span {
+position: absolute; bottom: -9px; left: 10px; background: rgba(255,253,248,.92);
+color: #8a7454; font-size: 10px; font-weight: 900; letter-spacing:.04em;
+padding: 1px 8px; border-radius: 999px; white-space: nowrap;
+}
+.preview-note { font-size: 11.5px; color: #a08b6f; line-height: 1.7; margin: 10px 2px 0;}
+.canvas-stage {
+background: linear-gradient(160deg, #ece1cf, #e2d5bd);
+border-radius: 14px; padding: clamp(12px, 3.4vw, 30px);
+}
+.canvas {
+container-type: inline-size;
+aspect-ratio: 220 / 273;
+background: #fdfcf8;
+border-radius: 2px;
+box-shadow: 0 22px 44px rgba(74,58,38,.30), 0 4px 10px rgba(74,58,38,.20), inset 0 0 0 1px rgba(31,42,90,.08);
+overflow: hidden;
+position: relative;
+}
+
+.slot .thumb-wrap { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.is-placeholder { opacity: .38;}
+
+.photo-frame {
+position: relative; overflow: hidden; background: #eef0f4; cursor: pointer; border: 0; padding: 0; display: block; width: 100%;
+}
+.photo-frame img, .slot img.thumb, .editor-frame img {
+position: absolute; max-width: none; display: none; user-select: none;
+-webkit-user-drag: none; -webkit-touch-callout: none; pointer-events: none;
+}
+.photo-frame.has-photo, .slot.has-photo { cursor: grab; touch-action: none;}
+.photo-frame.has-photo:active, .slot.has-photo:active { cursor: grabbing;}
+.photo-frame.has-photo img { display: block;}
+.photo-frame .empty-mark {
+position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+gap: 1.4cqw; color: #8b93ad; text-align: center; padding: 8px;
+}
+.photo-frame.has-photo .empty-mark { display: none;}
+.empty-mark svg { width: 7cqw; height: 7cqw; min-width: 26px; min-height: 26px; opacity:.8;}
+.empty-mark span { font-size: 2.5cqw; font-weight: 700; letter-spacing:.06em;}
+
+/* memorial canvas: blue-gray (star) design only, F3 portrait, 12mm safe margin.
+   Proportions follow the samples: main photo + title block about 29% of
+   the height, growth strip about 9%, monthly grid below with wide row
+   gaps so each cell stays landscape (about 1.47 : 1). */
+.memorial-canvas {
+display: flex; flex-direction: column; padding: 5.45%; gap: 1.1cqw;
+aspect-ratio: 220 / 273; max-width: 600px; margin-inline: auto;
+--mem-bg: #fdfcf9; --mem-ink: #3f3a36; --mem-accent: #7d99a8;
+--mem-soft: #dbe5ea; --mem-badge-ink: #4e6b7a;
+--mem-empty-bg: #eef2f4; --mem-empty-ink: #93a7b1;
+--mem-radius: 4px;
+background: var(--mem-bg); color: var(--mem-ink);
+}
+.memorial-canvas .safe-guide { left: 5.45%; right: 5.45%; top: 4.4%; bottom: 4.4%;}
+.mem-decor { position: absolute; inset: 0; pointer-events: none; z-index: 1; display: none;}
+.mem-decor svg { position: absolute; overflow: visible;}
+.memorial-canvas[data-design="bluegray"] .decor-bluegray { display: block;}
+.mem-top { display: flex; gap: 3.2cqw; height: 36cqw; flex: none; position: relative; z-index: 2;}
+.mem-main-photo { width: 46%; flex: none; height: 100%;}
+.memorial-canvas .photo-frame { background: var(--mem-empty-bg); border-radius: var(--mem-radius);}
+.memorial-canvas .photo-frame .empty-mark { color: var(--mem-empty-ink);}
+.mem-info {
+flex: 1; min-width: 0; display: flex; flex-direction: column;
+align-items: center; justify-content: center; text-align: center; gap: .2cqw;
+}
+.mem-birthday-ja {
+font-family: "Shippori Mincho B1", serif; font-weight: 700;
+font-size: 2.15cqw; letter-spacing: .34em; text-indent: .34em; line-height: 1.2; color: var(--mem-accent); flex: none;
+}
+.mem-title-main {
+font-family: "EB Garamond", serif; font-style: italic; font-weight: 600;
+font-size: 7.8cqw; line-height: .95; color: var(--mem-ink); white-space: nowrap; flex: none;
+}
+.mem-title-main .t-1st { display: block; color: var(--mem-accent); font-size: 1.15em; line-height: .95;}
+.mem-title-main .t-birthday { display: block;}
+.mem-growth-record {
+margin-top: .4cqw; flex: none;
+display: flex; align-items: center; gap: 1.6cqw;
+font-family: "EB Garamond", "Shippori Mincho B1", serif; font-weight: 600;
+font-size: 2.1cqw; line-height: 1.2; letter-spacing: .42em; text-indent: .42em; color: #8d857b; white-space: nowrap;
+}
+.mem-growth-record::before, .mem-growth-record::after {
+content: ""; width: 4.2cqw; height: 1px; background: var(--mem-accent); opacity: .65;
+}
+.mem-kanji {
+font-family: "Shippori Mincho B1", serif; font-weight: 600;
+font-size: 4.7cqw; letter-spacing: .22em; text-indent: .22em;
+height: 5cqw; line-height: 5cqw; margin-top: .3cqw; flex: none; color: var(--mem-ink); white-space: nowrap;
+}
+.mem-romaji {
+font-family: "EB Garamond", serif; font-weight: 600; text-transform: uppercase;
+font-size: 2.95cqw; letter-spacing: .44em; text-indent: .44em;
+height: 3.4cqw; line-height: 3.4cqw; flex: none; color: var(--mem-accent); white-space: nowrap;
+}
+.mem-birthdate {
+font-family: "EB Garamond", "Shippori Mincho B1", serif; font-weight: 500;
+font-size: 3.3cqw; letter-spacing: .08em; color: var(--mem-ink);
+height: 3.5cqw; line-height: 3.5cqw; margin-top: .2cqw; flex: none; white-space: nowrap;
+}
+.mem-birthdate small { font-size: .78em; margin-right: .8cqw; color: #8d857b;}
+.mem-growth {
+flex: none; display: grid; grid-template-columns: 21% 1fr 1fr; align-items: center;
+border-top: 1px solid #ddd5c8; border-bottom: 1px solid #ddd5c8;
+padding: .8cqw 0; position: relative; z-index: 2;
+}
+.mem-growth-msg {
+font-family: "Shippori Mincho B1", serif; font-weight: 600; text-align: center;
+font-size: 2.35cqw; line-height: 1.35; color: var(--mem-ink);
+}
+.mem-growth-col { text-align: center; border-left: 1px solid #ddd5c8; padding: 0 1cqw;}
+.mem-growth-label {
+font-family: "Shippori Mincho B1", serif; font-weight: 700;
+font-size: 2.2cqw; letter-spacing: .14em; color: var(--mem-ink); line-height: 1.2;
+}
+.mem-growth-label small {
+font-family: "EB Garamond", serif; font-weight: 600; font-size: .82em;
+letter-spacing: .18em; color: var(--mem-accent); margin-left: .7cqw;
+}
+.mem-growth-values {
+font-family: "EB Garamond", "Shippori Mincho B1", serif; font-weight: 600;
+font-size: 2.35cqw; letter-spacing: 0; color: var(--mem-ink); white-space: nowrap; line-height: 1.25;
+}
+.mem-growth-values small { font-size: .68em; color: #8d857b;}
+.mem-diff {
+display: inline-block; background: var(--mem-soft); color: var(--mem-badge-ink);
+font-family: "EB Garamond", serif; font-weight: 600;
+font-size: 2.7cqw; line-height: 1.2; padding: .08cqw 2.8cqw; border-radius: 999px; margin-top: .3cqw; white-space: nowrap;
+}
+.mem-monthly-head {
+flex: none; display: flex; align-items: center; gap: 1.8cqw; position: relative; z-index: 2;
+font-family: "EB Garamond", serif; font-weight: 600;
+font-size: 2.3cqw; line-height: 1.2; letter-spacing: .44em; text-indent: .44em; color: #8d857b; white-space: nowrap;
+}
+.mem-monthly-head::before, .mem-monthly-head::after {
+content: ""; flex: 1; height: 1px; background: #ddd5c8;
+}
+.mem-grid {
+flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr);
+gap: 4.2cqw 1.6cqw; min-height: 0; position: relative; z-index: 2;
+}
+.mem-cell-wrap { display: flex; flex-direction: column; min-height: 0;}
+.mem-cell { flex: 1; min-height: 0;}
+.mem-cell .empty-mark svg { width: 3.6cqw; height: 3.6cqw; min-width: 16px; min-height: 16px;}
+.mem-cell .empty-mark span { font-size: 2.4cqw;}
+.month-label {
+flex: none; text-align: center; padding-top: .35cqw;
+font-family: "Shippori Mincho B1", serif; font-size: 2.15cqw; font-weight: 600;
+letter-spacing: .08em; color: var(--mem-ink); line-height: 1.2;
+}
+
+/* ---------- status / actions ---------- */
+.status { margin-top: 16px;}
+.status-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;}
+.status-row strong { font-size: 14.5px;}
+.status-row .count { font-size: 12.5px; color: #93826d; font-weight: 700;}
+.progress { height: 8px; background: #eee3d0; border-radius: 999px; overflow: hidden; margin: 9px 0 12px;}
+.progress i { display: block; height: 100%; width: 0; background: #a8b8a5; border-radius: 999px; transition: width.3s ease;}
+.missing-list { display: flex; flex-wrap: wrap; gap: 7px;}
+.missing-chip {
+min-height: 36px; border: 1px dashed #cbb894; background: #fdf6e9;
+color: #8a6f45; border-radius: 999px; padding: 6px 13px; font-size: 12.5px; font-weight: 700;
+}
+.complete-msg {
+display: none; align-items: center; gap: 8px; background: #edf2ea; color: #55684f;
+border: 1px solid #cdd9c8; border-radius: 12px; padding: 11px 14px; font-size: 13.5px; font-weight: 700;
+}
+.status.done .complete-msg { display: flex;}
+.status.done .missing-list { display: none;}
+
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px;}
+.btn {
+min-height: 52px; border-radius: 14px; border: 1px solid transparent;
+font-weight: 900; font-size: 14.5px; padding: 10px 12px;
+display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+transition: transform.12s, background.15s;
+}
+.btn:active { transform: scale(.98);}
+.btn svg { width: 18px; height: 18px; flex: none;}
+.btn-primary { background: #8a9a8b; color: #fff;}
+.btn-primary:hover { background: #7c8d7d;}
+.btn-secondary { background: #fffdf8; border-color: #d9c8ab; color: #6b5d4c;}
+.btn-secondary:hover { background: #faf2e2;}
+.actions-note { font-size: 12px; color: #a08b6f; line-height: 1.7; margin: 10px 2px 0;}
+.btn-wide { grid-column: 1 / -1; min-height: 56px; font-size: 15.5px;}
+.seller-box {
+margin-top: 16px; border: 1.5px dashed #cbb894; border-radius: 14px;
+background: #fdf8ec; padding: 14px;
+}
+.seller-box h3 { margin: 0 0 4px; font-size: 13.5px; color: #6b5d4c;}
+.seller-box p { margin: 0 0 12px; font-size: 12px; line-height: 1.7; color: #93826d;}
+.seller-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px;}
+.seller-btns .btn { min-height: 48px; font-size: 13.5px;}
+@media (max-width: 420px) { .seller-btns { grid-template-columns: 1fr;} }
+
+/* ---------- send guide (after saving) ---------- */
+.guide-overlay {
+position: fixed; inset: 0; z-index: 70; display: none;
+background: rgba(59,47,35,.58); backdrop-filter: blur(3px);
+padding: 16px 14px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+overflow-y: auto;
+}
+.guide-overlay.open { display: block;}
+.guide-sheet {
+max-width: 560px; margin: 0 auto; background: #fffdf8; border-radius: 20px;
+padding: 22px 20px 18px; box-shadow: 0 24px 60px rgba(59,47,35,.35);
+}
+.guide-sheet h2 {
+font-family: "Shippori Mincho B1", serif; font-size: 21px; margin: 0 0 6px; font-weight: 600; line-height: 1.45;
+}
+.guide-lead { font-size: 14px; line-height: 1.8; color: #776b5d; margin: 0 0 14px;}
+.guide-file {
+background: #edf2ea; border: 1px solid #cdd9c8; border-radius: 12px;
+padding: 11px 14px; margin: 0 0 16px; font-size: 13px; line-height: 1.7; color: #55684f;
+}
+.guide-file strong { display: block; font-size: 15px; word-break: break-all; color: #43543e;}
+.guide-steps { list-style: none; counter-reset: guide; margin: 0; padding: 0; display: grid; gap: 14px;}
+.guide-steps li {
+counter-increment: guide; position: relative; padding-left: 42px;
+font-size: 15px; line-height: 1.85; color: #4b4238;
+}
+.guide-steps li::before {
+content: counter(guide); position: absolute; left: 0; top: 2px;
+width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+background: #8a9a8b; color: #fff; font-size: 15px; font-weight: 900;
+}
+.guide-steps b { color: #55684f;}
+.guide-android {
+font-size: 13px; line-height: 1.8; color: #776b5d;
+background: #faf4e8; border-radius: 12px; padding: 10px 13px; margin: 16px 0 0;
+}
+.guide-missing {
+display: none; font-size: 13.5px; font-weight: 700; line-height: 1.75; color: #8a6f45;
+background: #fdf6e9; border: 1.5px dashed #cbb894; border-radius: 12px;
+padding: 10px 13px; margin: 16px 0 0;
+}
+.guide-missing.show { display: block;}
+.guide-close { width: 100%; margin-top: 16px;}
+
+/* ---------- form ---------- */
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px 12px;}
+.field.full { grid-column: 1 / -1;}
+.field label {
+display: flex; align-items: center; flex-wrap: wrap; gap: 3px 7px;
+font-size: 13px; font-weight: 900; color: #6b5d4c; margin-bottom: 6px;
+}
+.req { font-size: 10px; font-weight: 900; color: #b07a63; background: #f7e8df; border-radius: 999px; padding: 2px 7px; white-space: nowrap; flex: none;}
+.field input, .field textarea {
+width: 100%; min-height: 48px; border: 1.5px solid #e0d2ba; border-radius: 12px;
+background: #fffefa; padding: 10px 13px; font-size: 16px; color: #4b4238;
+}
+.field textarea { min-height: 68px; line-height: 1.6; resize: vertical;}
+.field input::placeholder, .field textarea::placeholder { color: #c0b096; font-size: 14px;}
+.field input:focus, .field textarea:focus { border-color: #a8b8a5; outline: none; box-shadow: 0 0 0 3px rgba(168,184,165,.25);}
+.field .field-note { font-size: 12px; color: #a08b6f; line-height: 1.7; margin: 6px 2px 0;}
+.field label .char-count {
+margin-left: auto; font-size: 11.5px; font-weight: 900; color: #a08b6f;
+white-space: nowrap; letter-spacing: .02em; flex: none;
+}
+.field label .char-count.is-near { color: #a06a4d;}
+.field label .char-count.is-over { color: #b0563f;}
+/* name fields: count always on its own line so both inputs line up */
+.field.name-field label {
+display: grid; grid-template-columns: auto auto 1fr; grid-template-rows: 1fr auto;
+height: 42px; align-items: start; column-gap: 7px; row-gap: 2px;
+}
+.field.name-field label .char-count { grid-column: 1 / -1; justify-self: end; margin-left: 0;}
+.field.name-field input { height: 48px;}
+@media (max-width: 460px) { .field.name-field label { height: 62px;} }
+@media (max-width: 340px) { .field.name-field label { height: 82px;} }
+.char-note { font-size: 12px; color: #a08b6f; line-height: 1.65; margin: 6px 2px 0;}
+.char-note.is-over { color: #b0563f; font-weight: 700;}
+.field.is-over input, .field.is-over textarea { border-color: #d8a08a; background: #fff8f3;}
+.char-limits {
+margin-top: 12px; background: #faf4e8; border: 1px solid #e6dac8; border-radius: 12px;
+padding: 10px 12px; font-size: 12.5px; line-height: 1.8; color: #776b5d;
+}
+.char-limits strong { color: #6b5d4c;}
+.field .unit { font-size: 12px; color: #a08b6f; font-weight: 700;}
+.sample-row { margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;}
+.link-btn {
+min-height: 40px; border: 0; background: transparent; color: #8a9a8b;
+font-weight: 900; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; padding: 8px 4px;
+}
+.sample-row span { font-size: 12px; color: #a08b6f;}
+
+/* ---------- upload slots ---------- */
+.slot {
+position: relative; border: 2px dashed #d8c6a8; border-radius: 14px; background: #fdf8ec;
+overflow: hidden; transition: border-color.15s, background.15s;
+}
+.slot.dragging { border-color: #8a9a8b; background: #eef3ec;}
+.slot.has-photo { border-style: solid; border-color: #e0d2ba; background: #fff;}
+.slot-main {
+display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+width: 100%; border: 0; background: transparent; color: #a08b6f; padding: 14px 8px; min-height: 44px;
+}
+.slot-main svg { width: 26px; height: 26px; opacity:.85;}
+.slot-main .slot-cta { font-size: 13px; font-weight: 900;}
+.slot-main .slot-sub { font-size: 11px; font-weight: 500;}
+.slot.has-photo img.thumb { display: block;}
+.slot.has-photo .slot-main { visibility: hidden;}
+.slot-badge {
+position: absolute; top: 8px; left: 8px; z-index: 3;
+background: rgba(255,253,248,.94); color: #6b5d4c; font-size: 12px; font-weight: 900;
+padding: 3px 10px; border-radius: 999px; box-shadow: 0 1px 4px rgba(74,58,38,.16); pointer-events: none;
+}
+.slot.has-photo .slot-badge { background: #8a9a8b; color: #fff;}
+.slot-missing {
+position: absolute; top: 8px; right: 8px; z-index: 3;
+background: #f3e2d3; color: #a06a4d; font-size: 10.5px; font-weight: 900;
+padding: 3px 8px; border-radius: 999px; pointer-events: none;
+}
+.slot.has-photo .slot-missing { display: none;}
+.slot-tools {
+position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+display: none; gap: 6px; padding: 22px 8px 8px; touch-action: auto;
+background: linear-gradient(transparent, rgba(59,47,35,.55));
+}
+.slot.has-photo .slot-tools { display: flex;}
+.slot-tools button {
+flex: 1; min-height: 38px; border: 0; border-radius: 9px; font-size: 12.5px; font-weight: 900;
+background: rgba(255,253,248,.95); color: #5d5142; white-space: nowrap; padding: 4px 2px;
+}
+.slot-tools button.danger { color: #b0563f;}
+.slots-grid .slot-tools { gap: 4px; padding: 18px 5px 5px;}
+.slots-grid .slot-tools button { min-height: 34px; font-size: 11.5px; border-radius: 8px;}
+
+.slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;}
+.slots-grid .slot { aspect-ratio: 1.47;}
+.slots-grid .slot-main { height: 100%; padding-top: 30px;}
+.slots-grid .slot-main svg { width: 22px; height: 22px;}
+.slots-grid .slot-cta { font-size: 12px;}
+@media (max-width: 420px) {
+.slots-grid { gap: 8px;}
+.slot-badge { font-size: 11px; padding: 2px 8px;}
+.slot-missing { display: none;}
+}
+
+.bulk-btn { width: 100%; margin-bottom: 8px;}
+.bulk-sub { font-size: 12px; color: #93826d; line-height: 1.7; margin: 0 2px 12px;}
+.bulk-note {
+display: none; font-size: 13px; font-weight: 700; line-height: 1.7; color: #8a6f45;
+background: #fdf6e9; border: 1.5px dashed #cbb894; border-radius: 12px;
+padding: 10px 13px; margin: 0 0 12px;
+}
+.bulk-note.show { display: block;}
+.slot.has-photo { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;}
+.slot-drag-handle {
+position: absolute; top: 6px; right: 6px; z-index: 4;
+width: 36px; height: 36px; border: 0; border-radius: 50%;
+display: none; place-items: center; padding: 0;
+background: rgba(255,253,248,.92); color: #6b5d4c;
+box-shadow: 0 1px 5px rgba(74,58,38,.25); touch-action: none; cursor: grab;
+}
+.slot.has-photo .slot-drag-handle { display: grid;}
+.slot-drag-handle svg { width: 16px; height: 16px; pointer-events: none;}
+.slot.reorder-source { opacity: .35;}
+.slot.drop-target { outline: 3px solid #8a9a8b; outline-offset: 2px;}
+.slot.drop-target .slot-badge { background: #8a9a8b; color: #fff;}
+.reorder-ghost {
+position: fixed; z-index: 80; pointer-events: none; overflow: hidden;
+border-radius: 14px; box-shadow: 0 18px 40px rgba(59,47,35,.45);
+outline: 3px solid rgba(255,253,248,.9);
+}
+.reorder-ghost img { width: 100%; height: 100%; object-fit: cover; display: block;}
+.reorder-ghost .ghost-label {
+position: absolute; left: 8px; bottom: 8px;
+background: #8a9a8b; color: #fff; font-size: 12px; font-weight: 900;
+padding: 3px 10px; border-radius: 999px;
+}
+body.reordering { cursor: grabbing;}
+.privacy-note {
+display: flex; gap: 8px; font-size: 12px; line-height: 1.7; color: #93826d;
+background: #faf4e8; border-radius: 12px; padding: 10px 12px; margin-top: 14px;
+}
+.privacy-note svg { width: 16px; height: 16px; flex: none; margin-top: 2px;}
+
+/* ---------- photo editor ---------- */
+.editor-overlay {
+position: fixed; inset: 0; z-index: 60; display: none;
+background: rgba(59,47,35,.55); backdrop-filter: blur(3px);
+padding: 16px 14px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+overflow-y: auto;
+}
+.editor-overlay.open { display: block;}
+.editor-sheet {
+max-width: 560px; margin: 0 auto; background: #fffdf8; border-radius: 20px;
+padding: 18px 18px 16px; box-shadow: 0 24px 60px rgba(59,47,35,.35);
+}
+.editor-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px;}
+.editor-head h2 { font-family: "Shippori Mincho B1", serif; font-size: 18px; margin: 0; font-weight: 600;}
+.editor-head .zoom-val { margin-left: auto; font-size: 13px; font-weight: 900; color: #8a9a8b;}
+.editor-note { font-size: 12.5px; color: #93826d; line-height: 1.7; margin: 0 0 12px;}
+.editor-frame {
+position: relative; overflow: hidden; background: #eef0f4; border-radius: 14px;
+margin: 0 auto; cursor: grab; touch-action: none; outline-offset: 3px;
+box-shadow: inset 0 0 0 1px rgba(120,100,70,.14);
+}
+.editor-frame:active { cursor: grabbing;}
+.editor-frame img { display: block;}
+.editor-zoom { display: flex; align-items: center; gap: 10px; margin: 14px 2px 4px;}
+.editor-zoom span { font-size: 12px; font-weight: 900; color: #93826d; flex: none;}
+.editor-zoom input[type="range"] { flex: 1; accent-color: #8a9a8b; min-height: 36px;}
+.editor-rotate { display: flex; align-items: center; gap: 8px; margin: 8px 2px 4px; }
+.editor-rotate span { font-size: 12px; font-weight: 900; color: #93826d; flex: none; }
+.editor-rotate input[type="range"] { flex: 1; min-width: 0; accent-color: #8a9a8b; min-height: 36px; }
+.editor-rotate button {
+flex: none; min-height: 40px; border-radius: 10px; border: 1px solid #d9c8ab;
+background: #fffdf8; color: #6b5d4c; font-weight: 900; font-size: 12.5px; padding: 6px 10px;
+}
+.editor-rotate .angle-val { min-width: 52px; text-align: center; color: #8a9a8b; font-size: 13px; }
+.editor-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;}
+.editor-btns button {
+min-height: 46px; border-radius: 12px; border: 1px solid #d9c8ab; background: #fffdf8;
+color: #6b5d4c; font-weight: 900; font-size: 13.5px; padding: 8px 4px;
+}
+.editor-btns button.primary { background: #8a9a8b; border-color: #8a9a8b; color: #fff; grid-column: 1 / -1; min-height: 52px; font-size: 15px;}
+
+/* ---------- mobile bar / toast ---------- */
+.mobile-bar {
+position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px;
+background: rgba(255,253,248,.96); border-top: 1px solid #e6dac8;
+padding: 10px 12px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+backdrop-filter: blur(8px);
+}
+.mobile-bar button {
+min-height: 48px; border-radius: 12px; border: 1px solid #d9c8ab;
+background: #fffdf8; color: #6b5d4c; font-weight: 900; font-size: 13.5px;
+}
+.mobile-bar button.primary { background: #8a9a8b; border-color: #8a9a8b; color: #fff;}
+.toast {
+position: fixed; left: 50%; bottom: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+transform: translate(-50%, 16px); z-index: 50; opacity: 0; pointer-events: none;
+background: #4b4238; color: #fff8ec; font-size: 13.5px; font-weight: 700;
+padding: 12px 18px; border-radius: 999px; box-shadow: 0 10px 26px rgba(59,47,35,.3);
+transition: opacity.22s, transform.22s; max-width: calc(100vw - 32px); text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0);}
+@media (min-width: 980px) {.toast { bottom: 28px;}}
+
+@media (prefers-reduced-motion: reduce) {
+html { scroll-behavior: auto;}
+* { transition: none!important;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="lead">
+<h1>1歳メモリアルキャンバス 注文プレビュー</h1>
+<p>0ヶ月から1歳までのお写真13枚とお名前を入れると、1歳メモリアルキャンバスのデザインがそのままプレビューに表示されます。月齢ごとの枠に入れていくだけなので、「どれが何ヶ月か」迷いません。確認できたら、そのまま印刷できる高画質データとして送れます。</p>
+<div class="steps" aria-hidden="true">
+<span class="step"><b>1</b>写真を選ぶ</span>
+<span class="step"><b>2</b>文字を入れる</span>
+<span class="step"><b>3</b>確認して送る</span>
+</div>
+</header>
+
+<section class="card order-card" aria-label="受注番号">
+<h2>受注番号を入れる</h2>
+<p class="hint">ご注文時の受注番号を入力してください。入稿データに含まれ、制作の確認に使います。</p>
+<div class="body">
+<div class="field">
+<label for="f-order-number">受注番号<span class="req">必須</span></label>
+<input id="f-order-number" data-field="orderNumber" type="text" maxlength="40" placeholder="例）123456-20261221-00000001" autocomplete="off" required aria-required="true">
+<p class="field-note">未入力のままでは、入稿データを保存できません。</p>
+</div>
+</div>
+</section>
+
+<div class="layout">
+
+<!-- ===== preview ===== -->
+<section class="preview-col" id="preview-section" aria-label="プレビュー">
+<div class="card">
+<div class="preview-head">
+<h2 id="preview-title">1歳メモリアルキャンバス</h2>
+<span class="size" id="preview-size">F3キャンバス 220×273mm（縦向き）</span>
+<span class="tap-note">写真は枠いっぱいに表示されます。ドラッグ／ピンチで位置を調整できます</span>
+</div>
+
+<div class="canvas-stage">
+<div class="canvas memorial-canvas" id="memorial-canvas" data-design="bluegray" aria-label="1歳メモリアルキャンバスのプレビュー">
+<div class="mem-decor decor-bluegray" aria-hidden="true">
+<svg style="right:7%;top:5%;width:4.6%" viewBox="0 0 24 24"><path d="M12 1l2.7 7.3L22 12l-7.3 3.7L12 23l-2.7-7.3L2 12l7.3-3.7Z" fill="#7d99a8"/></svg>
+<svg style="right:14%;top:9%;width:3.2%" viewBox="0 0 24 24"><path d="M12 1l2.7 7.3L22 12l-7.3 3.7L12 23l-2.7-7.3L2 12l7.3-3.7Z" fill="#c9b98a"/></svg>
+<svg style="right:6%;top:12%;width:2.6%" viewBox="0 0 24 24"><path d="M12 1l2.7 7.3L22 12l-7.3 3.7L12 23l-2.7-7.3L2 12l7.3-3.7Z" fill="#c9b98a"/></svg>
+<svg style="left:52%;top:6%;width:2.8%" viewBox="0 0 24 24"><path d="M12 1l2.7 7.3L22 12l-7.3 3.7L12 23l-2.7-7.3L2 12l7.3-3.7Z" fill="#c9b98a"/></svg>
+</div>
+<div class="mem-top">
+<button type="button" class="photo-frame mem-main-photo" data-pick="month-12" aria-label="1歳の写真を選ぶ">
+<img alt="1歳の写真のプレビュー">
+<span class="empty-mark">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5.5-5.5 3 3L17 11l3 3.5"/></svg>
+<span>1歳の写真</span>
+</span>
+</button>
+<div class="mem-info">
+<div class="mem-birthday-ja">1歳のお誕生日</div>
+<div class="mem-title-main"><span class="t-1st">1st</span> <span class="t-birthday">Birthday</span></div>
+<div class="mem-growth-record"><span class="gr-en">GROWTH RECORD</span></div>
+<div class="mem-kanji is-placeholder" id="pv-mem-kanji">お名前</div>
+<div class="mem-romaji is-placeholder" id="pv-mem-romaji">Name</div>
+<div class="mem-birthdate"><small>生年月日</small><span class="is-placeholder" id="pv-mem-birthdate">----.--.--</span></div>
+</div>
+</div>
+<div class="mem-growth">
+<div class="mem-growth-msg"><span class="msg-normal">こんなに<br>大きく<br>なりました</span></div>
+<div class="mem-growth-col">
+<div class="mem-growth-label">身長<small>HEIGHT</small></div>
+<div class="mem-growth-values" id="pv-growth-height">出生時 --.-cm → 1歳時 --.-cm</div>
+<div><span class="mem-diff is-placeholder" id="pv-growth-height-diff">+--.- cm</span></div>
+</div>
+<div class="mem-growth-col">
+<div class="mem-growth-label">体重<small>WEIGHT</small></div>
+<div class="mem-growth-values" id="pv-growth-weight">出生時 ----g → 1歳時 ----g</div>
+<div><span class="mem-diff is-placeholder" id="pv-growth-weight-diff">+---- g</span></div>
+</div>
+</div>
+<div class="mem-monthly-head">MONTHLY PHOTO</div>
+<div class="mem-grid" id="mem-grid"></div>
+<div class="safe-guide" aria-hidden="true"><span>安全範囲（縁から12mm）</span></div>
+</div>
+</div>
+
+<div class="char-limits" id="char-limits" aria-live="polite"></div>
+<p class="preview-note">※プレビューは完成イメージです。実際のデザインとは多少異なる場合があります。破線は縁から約12mmの安全範囲の目安で、破線自体は印刷されません。写真・文字・装飾はこの内側に収まり、背景は全面に印刷されます。お写真は枠いっぱいに表示され、位置や大きさはそのまま制作に使われます。</p>
+
+<div class="status" id="status">
+<div class="status-row">
+<strong id="status-title">入力の進み具合</strong>
+<span class="count" id="status-count"></span>
+</div>
+<div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
+<div class="missing-list" id="missing-list" aria-label="未入力の項目"></div>
+<div class="complete-msg">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+すべて入力できました。プレビューを確認してください。
+</div>
+</div>
+
+<div class="actions">
+<button type="button" class="btn btn-primary btn-wide" data-action="export-zip">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+入稿データを保存（1ファイル）
+</button>
+<button type="button" class="btn btn-secondary btn-wide" data-action="share-zip" id="share-zip-btn">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>
+送る（共有）— メールに添付して送る
+</button>
+<button type="button" class="btn btn-secondary" data-action="copy">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+入力内容をコピー
+</button>
+<button type="button" class="btn btn-secondary" data-action="download">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+プレビュー画像を保存
+</button>
+</div>
+<p class="actions-note">完成したら「入稿データを保存」で1つのファイル（ZIP）にして送ってください。そのまま印刷できる高画質の印刷用データ（F3・300dpi）に加えて、写真の元データ・配置・文字もすべて入っています。<strong>保存したら、ファイルの場所と送り方を画面でご案内します</strong>ので、ファイルがどこに行ったか分からなくなっても大丈夫です。「送る（共有）」を押すと共有画面が開くので、メールを選ぶとファイルが添付された状態で送れます（共有が使えない場合は、保存＋案内の形になります）。入稿データはメールに添付して送ってください。「入力内容をコピー」と「プレビュー画像を保存」は、確認用です。</p>
+<div class="seller-box" id="seller-box">
+<h3>販売者用：入稿データの読み込み・印刷</h3>
+<p>受け取った入稿データ（ZIP）の中の「印刷用データ_…png」が、そのまま印刷できる完成データです（F3・300dpi、実寸で開きます）。写真の位置や文字を直したいときだけ、ZIPをここで開いて修正してから書き出してください。</p>
+<div class="seller-btns">
+<button type="button" class="btn btn-secondary" data-action="import-zip">入稿データを開く</button>
+<button type="button" class="btn btn-secondary" data-action="print-png">印刷用PNG（300dpi）</button>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ===== form ===== -->
+<div class="form-col">
+
+<div>
+<section class="card">
+<h2><span class="num">1</span>月齢ごとのお写真を選ぶ</h2>
+<p class="hint">「まとめて写真を選ぶ」で複数枚を一度に入れられます。空いている枠に0ヶ月から順に入り、すでに入っている枠は上書きされません。入れたあとは、写真を長押し（または右上のつまみ）して別の枠へドラッグすると入れ替えできます。印刷用に写真は枠いっぱいに表示されるので、ドラッグ／ピンチで位置を合わせてください。写真をタップすると大きく調整でき、左右に傾けることもできます。</p>
+<div class="body">
+<button type="button" class="btn btn-primary bulk-btn" id="bulk-btn">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5.5-5.5 3 3L17 11l3 3.5"/></svg>
+まとめて写真を選ぶ（複数枚OK）
+</button>
+<p class="bulk-sub">選んだ写真は、空いている枠に0ヶ月から順番に入ります。すでに入っている枠は上書きされません。あとから長押しドラッグで並び替えできます。</p>
+<div class="bulk-note" id="bulk-note" role="status" aria-live="polite"></div>
+<div class="slots-grid" id="slots-grid"></div>
+<div class="privacy-note">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+<span>選んだ写真はこの画面の中だけで表示され、どこにも送信されません。</span>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2><span class="num">2</span>文字を入れる</h2>
+<p class="hint">入れた文字は、プレビューにすぐ反映されます。</p>
+<div class="body">
+<div class="field-grid">
+<div class="field name-field">
+<label for="f-mem-kanji">お名前（漢字）<span class="req">必須</span><span class="char-count" id="count-mem-kanji"></span></label>
+<input id="f-mem-kanji" data-field="kanji" type="text" maxlength="20" placeholder="例）高橋 陽葵" autocomplete="off">
+<p class="char-note" id="note-mem-kanji"></p>
+</div>
+<div class="field name-field">
+<label for="f-mem-romaji">お名前（ローマ字）<span class="req">必須</span><span class="char-count" id="count-mem-romaji"></span></label>
+<input id="f-mem-romaji" data-field="romaji" type="text" maxlength="30" placeholder="例）Himari" autocomplete="off">
+<p class="char-note" id="note-mem-romaji"></p>
+</div>
+<div class="field full">
+<label for="f-mem-birthdate">生年月日<span class="req">必須</span></label>
+<input id="f-mem-birthdate" data-field="birthdate" type="date">
+</div>
+<div class="field">
+<label for="f-mem-height">出生時の身長 <span class="unit">cm</span><span class="req">必須</span></label>
+<input id="f-mem-height" data-field="height" type="number" inputmode="decimal" step="0.1" min="0" placeholder="例）49.5">
+</div>
+<div class="field">
+<label for="f-mem-weight">出生時の体重 <span class="unit">g</span><span class="req">必須</span></label>
+<input id="f-mem-weight" data-field="weight" type="number" inputmode="numeric" step="1" min="0" placeholder="例）3120">
+</div>
+<div class="field">
+<label for="f-mem-height1y">1歳時の身長 <span class="unit">cm</span><span class="req">必須</span></label>
+<input id="f-mem-height1y" data-field="height1y" type="number" inputmode="decimal" step="0.1" min="0" placeholder="例）75.0">
+</div>
+<div class="field">
+<label for="f-mem-weight1y">1歳時の体重 <span class="unit">g</span><span class="req">必須</span></label>
+<input id="f-mem-weight1y" data-field="weight1y" type="number" inputmode="numeric" step="1" min="0" placeholder="例）9200">
+</div>
+</div>
+<p class="hint" style="margin:12px 0 0">出生時と1歳時の差（+○cm／+○g）は自動で計算されます。</p>
+<div class="sample-row">
+<button type="button" class="link-btn" data-action="sample">サンプル文字で見てみる</button>
+<span>イメージ確認用です。あとから書き換えられます。</span>
+</div>
+</div>
+</section>
+</div>
+
+</div>
+</div>
+
+<footer class="page-footer">
+<p>情報の管理主体：株式会社エニシャル</p>
+<p>お問い合わせ先：ご注文時のメールへの返信でご連絡ください</p>
+<p>利用目的：ご注文商品の制作のためにのみ使用します</p>
+</footer>
+</div>
+
+<nav class="mobile-bar" aria-label="操作">
+<button type="button" data-action="to-preview">プレビュー</button>
+<button type="button" data-action="download">画像を保存</button>
+<button type="button" class="primary" data-action="export-zip">入稿データを保存</button>
+</nav>
+
+<div class="editor-overlay" id="editor-overlay">
+<div class="editor-sheet" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+<div class="editor-head">
+<h2 id="editor-title">写真の位置を調整</h2>
+<span class="zoom-val" id="editor-zoom-val"></span>
+</div>
+<p class="editor-note">写真は枠いっぱいに表示されます。指でドラッグして位置をずらし、ピンチ（2本指）や下のスライダーで拡大できます。「傾き」で写真を左右に傾けられます。傾けても枠に隙間ができないよう、必要な分だけ自動で拡大されます。枠の形はプレビューと同じです。</p>
+<div class="editor-frame" id="editor-frame" tabindex="0" aria-label="写真の調整エリア。ドラッグで移動、矢印キーでも移動できます">
+<img alt="調整中の写真" draggable="false">
+</div>
+<div class="editor-zoom">
+<span>小さく</span>
+<input type="range" id="editor-zoom" min="0.5" max="4" step="0.01" value="1" aria-label="写真の拡大・縮小">
+<span>大きく</span>
+</div>
+<div class="editor-rotate">
+<span>傾き</span>
+<button type="button" data-rotate="-2" aria-label="写真を左に2度傾ける">&#9664; 左へ</button>
+<input type="range" id="editor-angle" min="-45" max="45" step="0.5" value="0" aria-label="写真の傾き（角度）">
+<button type="button" data-rotate="2" aria-label="写真を右に2度傾ける">右へ &#9654;</button>
+<span class="angle-val" id="editor-angle-val">0&deg;</span>
+</div>
+<div class="editor-btns">
+<button type="button" data-editor="fill">枠いっぱい・中央・まっすぐに戻す</button>
+<button type="button" data-editor="replace">差し替える</button>
+<button type="button" class="primary" data-editor="done">この位置で決める</button>
+</div>
+</div>
+</div>
+
+<div class="guide-overlay" id="guide-overlay">
+<div class="guide-sheet" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+<h2 id="guide-title">保存できました。送り方のご案内</h2>
+<p class="guide-lead" id="guide-lead">入稿データのファイルを保存しました。下の「送る（共有）」ボタンを押すと共有画面が開くので、メールを選んで添付して送ってください。保存したファイルから送る場合は、次の手順でお願いします。</p>
+<div class="guide-file">ファイル名<strong id="guide-filename"></strong></div>
+<ol class="guide-steps">
+<li>保存したファイルは、iPhoneの<b>「ファイル」アプリ</b>の中の<b>「ダウンロード」</b>に入っています。ファイル名は<b>「入稿データ」</b>から始まる名前です。上のファイル名と同じものを選んでください。</li>
+<li>この入稿データファイルを<b>メールに添付して</b>送ってください。下の「送る（共有）」ボタンからメールを選ぶと、ファイルが添付された状態で送れます。保存したファイルから送る場合は、メール作成画面で上のファイル名のファイルを添付してください。</li>
+</ol>
+<p class="guide-android">楽天の問い合わせでは、このファイル（ZIP）を添付できない場合があります。その場合はメールに添付して送ってください。Androidをお使いの場合は、ファイルは「ダウンロード」フォルダに入っています。</p>
+<p class="guide-missing" id="guide-missing"></p>
+<button type="button" class="btn btn-primary btn-wide guide-close" id="guide-share">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>
+送る（共有）
+</button>
+<button type="button" class="btn btn-secondary guide-close" id="guide-close">閉じる</button>
+</div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="file-input" accept="image/*" hidden>
+<input type="file" id="bulk-input" accept="image/*" multiple hidden>
+<input type="file" id="zip-input" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+
+<script>
+(function () {
+"use strict";
+
+var MONTHS = ["0ヶ月","1ヶ月","2ヶ月","3ヶ月","4ヶ月","5ヶ月","6ヶ月","7ヶ月","8ヶ月","9ヶ月","10ヶ月","11ヶ月","1歳"];
+var DESIGNS = [
+{ id: "bluegray", name: "ブルーグレー", sub: "青灰色の星の装飾" }
+];
+var memDesign = "bluegray";
+function designIndex(id) {
+for (var i = 0; i < DESIGNS.length; i++) if (DESIGNS[i].id === id) return i;
+return 0;
+}
+function designName(id) {
+var i = designIndex(id);
+return DESIGNS[i].name;
+}
+var photos = { months: new Array(13).fill(null)};
+var fields = { orderNumber:"", kanji:"", romaji:"", birthdate:"", height:"", weight:"", height1y:"", weight1y:""};
+var pickTarget = null; // month index
+var editorKey = null;
+var suppressClickUntil = 0;
+var reorder = null;
+
+var $ = function (s, r) { return (r || document).querySelector(s);};
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s));};
+
+var toastTimer = null;
+function toast(msg) {
+var t = $("#toast");
+t.textContent = msg;
+t.classList.add("show");
+clearTimeout(toastTimer);
+toastTimer = setTimeout(function () { t.classList.remove("show");}, 2600);
+}
+
+/* ---------- build slots & preview cells ---------- */
+var imgIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5.5-5.5 3 3L17 11l3 3.5"/></svg>';
+
+function slotHTML(key, badge, cta, sub) {
+var handle = '<button type="button" class="slot-drag-handle" aria-label="' + badge + 'の写真をドラッグして並び替え" title="ドラッグで並び替え">' +
+'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg></button>';
+return '<div class="slot" data-slot="' + key + '">' +
+'<span class="thumb-wrap"><img class="thumb" alt="' + badge + 'の写真"></span>' + handle +
+'<span class="slot-badge">' + badge + '</span>' +
+'<span class="slot-missing">未入力</span>' +
+'<button type="button" class="slot-main" data-pick="' + key + '" aria-label="' + badge + 'の写真を選ぶ">' +
+imgIcon + '<span class="slot-cta">' + cta + '</span>' +
+(sub? '<span class="slot-sub">' + sub + '</span>': '') +
+'</button>' +
+'<div class="slot-tools">' +
+'<button type="button" data-adjust="' + key + '" aria-label="' + badge + 'の写真の位置を調整">調整</button>' +
+'<button type="button" data-replace="' + key + '" aria-label="' + badge + 'の写真を差し替える">差替</button>' +
+'<button type="button" class="danger" data-delete="' + key + '" aria-label="' + badge + 'の写真を削除">削除</button>' +
+'</div></div>';
+}
+
+$("#slots-grid").innerHTML = MONTHS.map(function (label, i) {
+return slotHTML("month-" + i, label, "写真を選ぶ", "");
+}).join("");
+
+$("#mem-grid").innerHTML = MONTHS.slice(0, 12).map(function (label, i) {
+return '<div class="mem-cell-wrap"><button type="button" class="photo-frame mem-cell" data-pick="month-' + i + '" aria-label="' + label + 'の写真を選ぶ">' +
+'<img alt="' + label + 'の写真のプレビュー">' +
+'<span class="empty-mark">' + imgIcon + '<span>' + label + '</span></span>' +
+'</button><div class="month-label"><span>' + label + '</span></div></div>';
+}).join("");
+
+/* ---------- design (fixed: blue-gray) ---------- */
+function setDesign(id, silent) {
+memDesign = "bluegray";
+$("#memorial-canvas").setAttribute("data-design", memDesign);
+updatePreview();
+requestAnimationFrame(applyAllTransforms);
+}
+/* ---------- photo handling ---------- */
+var fileInput = $("#file-input");
+
+function photoOf(key) {
+return photos.months[Number(key.split("-")[1])];
+}
+function setPhoto(key, value) {
+photos.months[Number(key.split("-")[1])] = value;
+}
+function labelOf(key) {
+return MONTHS[Number(key.split("-")[1])] + "の写真";
+}
+
+/* ---------- photo position / zoom ----------
+photo.zoom: 1 = whole photo visible (contain); the usable minimum is
+minZoom(key) = frame completely filled (cover). photo.cx / cy: centre offset
+as a fraction of the frame width / height. */
+function canonicalAspect(key) {
+var frame = $('.photo-frame[data-pick="' + key + '"]');
+if (frame && frame.clientWidth > 0 && frame.clientHeight > 0) {
+return frame.clientWidth / frame.clientHeight;
+}
+return key === "month-12" ? 1.14 : 1.47;
+}
+function sizeFractions(photo, zoom, aspect) {
+var ia = photo.img.naturalWidth / photo.img.naturalHeight;
+return { w: zoom * Math.min(1, ia / aspect), h: zoom * Math.min(1, aspect / ia) };
+}
+function angleRad(photo) { return (photo.angle || 0) * Math.PI / 180; }
+/* Minimum zoom so the (possibly rotated) photo still covers the whole
+frame rectangle: frame corners, rotated into photo coordinates, must
+stay inside the photo. At angle 0 this is the usual cover zoom. */
+function coverZoomFor(photo, aspect) {
+var ia = photo.img.naturalWidth / photo.img.naturalHeight;
+var th = Math.abs(angleRad(photo));
+var cos = Math.cos(th), sin = Math.sin(th);
+var a = 0.5, b = 0.5 / aspect; // frame half-extents, in frame-width units
+var p1 = Math.min(1, ia / aspect) / 2;
+var q1 = Math.min(1, aspect / ia) / (2 * aspect);
+return Math.max((a * cos + b * sin) / p1, (a * sin + b * cos) / q1);
+}
+/* Clamp centre (cx, cy as frame fractions) so a rotated photo at this
+zoom/aspect still covers the frame. Returns [cx, cy]. */
+function clampCenterFor(photo, zoom, aspect, cx, cy) {
+var th = angleRad(photo), cos = Math.cos(th), sin = Math.sin(th);
+var a = 0.5, b = 0.5 / aspect;
+var size = sizeFractions(photo, zoom, aspect);
+var p = size.w / 2, q = size.h / (2 * aspect);
+var pu = Math.max(0, p - (a * Math.abs(cos) + b * Math.abs(sin)));
+var pv = Math.max(0, q - (a * Math.abs(sin) + b * Math.abs(cos)));
+var cyPhys = cy / aspect;
+var u = cos * cx + sin * cyPhys;
+var v = -sin * cx + cos * cyPhys;
+u = Math.min(pu, Math.max(-pu, u));
+v = Math.min(pv, Math.max(-pv, v));
+return [cos * u - sin * v, (sin * u + cos * v) * aspect];
+}
+/* every place the photo is shown: preview frame + upload slot.
+The minimum zoom fills all of them, so no gap can appear anywhere. */
+function frameAspects(key) {
+var aspects = [canonicalAspect(key)];
+var slot = $('[data-slot="' + key + '"]');
+if (slot && slot.clientWidth > 0 && slot.clientHeight > 0) {
+aspects.push(slot.clientWidth / slot.clientHeight);
+}
+return aspects;
+}
+function minZoom(key) {
+var photo = photoOf(key);
+return Math.max.apply(null, frameAspects(key).map(function (aspect) {
+return coverZoomFor(photo, aspect);
+}));
+}
+function coverZoom(key) { return minZoom(key); }
+function maxZoom(key) {
+return coverZoom(key) * 3;
+}
+function clampTransform(key) {
+var photo = photoOf(key);
+if (!photo) return;
+var lo = minZoom(key);
+photo.zoom = Math.min(maxZoom(key), Math.max(lo, photo.zoom));
+photo.angle = Math.min(45, Math.max(-45, photo.angle || 0));
+/* alternating projections onto each frame's feasible centre region;
+finishing on the preview (canonical) aspect guarantees no gap there */
+var aspects = frameAspects(key);
+for (var iter = 0; iter < 12; iter++) {
+for (var ai = aspects.length - 1; ai >= 0; ai--) {
+var clamped = clampCenterFor(photo, photo.zoom, aspects[ai], photo.cx, photo.cy);
+photo.cx = clamped[0]; photo.cy = clamped[1];
+}
+}
+}
+function applyToElement(el, key) {
+var photo = photoOf(key);
+if (!el || !photo || el.clientWidth === 0 || el.clientHeight === 0) return;
+var img = el.querySelector("img");
+if (!img) return;
+var aspect = el.clientWidth / el.clientHeight;
+var size = sizeFractions(photo, photo.zoom, aspect);
+var w = size.w * el.clientWidth;
+var h = size.h * el.clientHeight;
+img.style.width = w + "px";
+img.style.height = h + "px";
+img.style.left = ((el.clientWidth - w) / 2 + photo.cx * el.clientWidth) + "px";
+img.style.top = ((el.clientHeight - h) / 2 + photo.cy * el.clientHeight) + "px";
+img.style.transform = "rotate(" + (photo.angle || 0) + "deg)";
+}
+function applyTransform(key) {
+clampTransform(key);
+applyToElement($('[data-slot="' + key + '"]'), key);
+applyToElement($('.photo-frame[data-pick="' + key + '"]'), key);
+if (editorKey === key) {
+applyToElement($("#editor-frame"), key);
+syncEditorControls();
+}
+}
+function applyAllTransforms() {
+photos.months.forEach(function (photo, i) {
+if (photo) applyTransform("month-" + i);
+});
+}
+function refreshPhotoUI(key) {
+var photo = photoOf(key);
+$$('[data-slot="' + key + '"]').forEach(function (slot) {
+slot.classList.toggle("has-photo",!!photo);
+var img = slot.querySelector("img.thumb");
+if (photo) img.src = photo.url; else img.removeAttribute("src");
+});
+$$('.photo-frame[data-pick="' + key + '"]').forEach(function (frame) {
+frame.classList.toggle("has-photo",!!photo);
+var img = frame.querySelector("img");
+if (photo) img.src = photo.url; else img.removeAttribute("src");
+frame.setAttribute("aria-label", photo
+? labelOf(key) + "。ドラッグで移動、ピンチで拡大縮小、タップで大きく調整"
+: labelOf(key) + "を選ぶ");
+});
+if (photo) applyTransform(key);
+if (editorKey === key) syncEditor();
+}
+
+function assignFile(key, file, opts) {
+var silent = !!(opts && opts.silent);
+return new Promise(function (resolve) {
+if (!file || file.type.indexOf("image/") !== 0) {
+if (!silent) toast("画像ファイルを選んでください");
+resolve(false);
+return;
+}
+var url = URL.createObjectURL(file);
+var img = new Image();
+img.onload = function () {
+var old = photoOf(key);
+if (old) URL.revokeObjectURL(old.url);
+setPhoto(key, { url: url, img: img, name: file.name, file: file, zoom: 1, cx: 0, cy: 0, angle: 0 });
+photoOf(key).zoom = minZoom(key); // start frame-filling (cover)
+refreshPhotoUI(key);
+updateStatus();
+if (!silent) toast(labelOf(key) + "を入れました。枠いっぱいに表示しています。ドラッグ／ピンチで位置を合わせてください");
+resolve(true);
+};
+img.onerror = function () {
+URL.revokeObjectURL(url);
+if (!silent) toast("この写真は読み込めませんでした");
+resolve(false);
+};
+img.src = url;
+});
+}
+
+function openPicker(key) {
+pickTarget = key;
+fileInput.value = "";
+fileInput.click();
+}
+
+fileInput.addEventListener("change", function () {
+if (pickTarget && fileInput.files && fileInput.files[0]) {
+assignFile(pickTarget, fileInput.files[0]);
+}
+pickTarget = null;
+});
+
+/* ---------- bulk select: fill empty month frames in order ---------- */
+var bulkInput = $("#bulk-input");
+function setBulkNote(msg) {
+var note = $("#bulk-note");
+note.textContent = msg || "";
+note.classList.toggle("show", !!msg);
+}
+function emptyMonthKeys() {
+var keys = [];
+MONTHS.forEach(function (_, i) {
+if (!photos.months[i]) keys.push("month-" + i);
+});
+return keys;
+}
+function bulkAssign(fileList) {
+var files = Array.prototype.slice.call(fileList || []);
+var images = files.filter(function (f) { return f.type.indexOf("image/") === 0; });
+var skipped = files.length - images.length;
+if (images.length === 0) {
+setBulkNote("画像ファイルが選ばれていません。写真を選んでください。");
+toast("画像ファイルを選んでください");
+return;
+}
+var empty = emptyMonthKeys();
+if (empty.length === 0) {
+setBulkNote("すべての枠に写真が入っているため、追加できませんでした。入れ替えたい写真は、長押しドラッグで並び替えたり、「差替」で差し替えたりしてください。");
+toast("すべての枠に写真が入っています");
+return;
+}
+var targets = empty.slice(0, images.length);
+var excess = images.length - targets.length;
+Promise.all(targets.map(function (key, i) {
+return assignFile(key, images[i], { silent: true });
+})).then(function (results) {
+var added = results.filter(Boolean).length;
+var failed = results.length - added;
+var parts = [];
+if (added > 0) {
+parts.push(added + "枚の写真を、空いている枠に順番に入れました。写真を長押しして別の枠へドラッグすると並び替えできます。");
+}
+if (excess > 0) {
+parts.push("枠が足りず、" + excess + "枚は入りませんでした（枠は全部で13枚分です）。入れたい写真がある場合は、不要な写真を削除してからもう一度選んでください。");
+}
+if (failed > 0) parts.push(failed + "枚は読み込めませんでした。");
+if (skipped > 0) parts.push("画像ではないファイル" + skipped + "件は除きました。");
+setBulkNote(parts.join(" "));
+updateStatus();
+toast(excess > 0
+? added + "枚入れました。" + excess + "枚は枠に入りませんでした"
+: added + "枚の写真を入れました");
+});
+}
+$("#bulk-btn").addEventListener("click", function () {
+if (emptyMonthKeys().length === 0) {
+setBulkNote("すべての枠に写真が入っています。入れ替えたい写真は、長押しドラッグで並び替えたり、「差替」で差し替えたりしてください。");
+toast("すべての枠に写真が入っています");
+return;
+}
+bulkInput.value = "";
+bulkInput.click();
+});
+bulkInput.addEventListener("change", function () {
+bulkAssign(bulkInput.files);
+bulkInput.value = "";
+});
+
+/* ---------- drag / pinch adjustment ---------- */
+function midpoint(pts) {
+var x = 0, y = 0;
+pts.forEach(function (p) { x += p.x; y += p.y; });
+return { x: x / pts.length, y: y / pts.length };
+}
+function pointerDistance(pts) {
+return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+}
+function attachAdjust(el, getKey) {
+var pointers = new Map();
+var start = null;
+el.addEventListener("pointerdown", function (e) {
+var key = getKey();
+if (!key || !photoOf(key)) return;
+if (reorder && reorder.active) return;
+if (e.target.closest && e.target.closest(".slot-tools, .slot-drag-handle")) return;
+pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+try { el.setPointerCapture(e.pointerId); } catch (err) {}
+var photo = photoOf(key);
+var pts = Array.from(pointers.values());
+start = {
+key: key, cx: photo.cx, cy: photo.cy, zoom: photo.zoom,
+mid: midpoint(pts), dist: pts.length > 1 ? pointerDistance(pts) : 0,
+moved: pointers.size > 1
+};
+});
+el.addEventListener("pointermove", function (e) {
+if (reorder && reorder.active) return;
+if (!pointers.has(e.pointerId) || !start) return;
+pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+var key = start.key;
+var photo = photoOf(key);
+if (!photo) return;
+var pts = Array.from(pointers.values());
+var mid = midpoint(pts);
+var rect = el.getBoundingClientRect();
+if (rect.width === 0 || rect.height === 0) return;
+if (Math.abs(mid.x - start.mid.x) > 6 || Math.abs(mid.y - start.mid.y) > 6) start.moved = true;
+if (pts.length === 1) {
+photo.cx = start.cx + (mid.x - start.mid.x) / rect.width;
+photo.cy = start.cy + (mid.y - start.mid.y) / rect.height;
+photo.zoom = start.zoom;
+} else if (start.dist > 0) {
+var newZoom = Math.min(maxZoom(key), Math.max(minZoom(key), start.zoom * pointerDistance(pts) / start.dist));
+var aspect = canonicalAspect(key);
+var oldSize = sizeFractions(photo, start.zoom, aspect);
+var newSize = sizeFractions(photo, newZoom, aspect);
+var pStart = {
+x: (start.mid.x - rect.left) / rect.width - 0.5,
+y: (start.mid.y - rect.top) / rect.height - 0.5
+};
+var pCur = {
+x: (mid.x - rect.left) / rect.width - 0.5,
+y: (mid.y - rect.top) / rect.height - 0.5
+};
+photo.cx = pCur.x - ((pStart.x - start.cx) / oldSize.w) * newSize.w;
+photo.cy = pCur.y - ((pStart.y - start.cy) / oldSize.h) * newSize.h;
+photo.zoom = newZoom;
+start.moved = true;
+}
+applyTransform(key);
+});
+function endPointer(e) {
+if (!pointers.has(e.pointerId)) return;
+pointers.delete(e.pointerId);
+if (start && start.moved) suppressClickUntil = Date.now() + 350;
+if (pointers.size === 0 || !start) {
+start = null;
+} else {
+var photo = photoOf(start.key);
+start = {
+key: start.key, cx: photo.cx, cy: photo.cy, zoom: photo.zoom,
+mid: midpoint(Array.from(pointers.values())), dist: 0, moved: true
+};
+}
+}
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+}
+$$(".photo-frame").forEach(function (frame) {
+attachAdjust(frame, function () { return frame.getAttribute("data-pick"); });
+});
+$$(".slot").forEach(function (slot) {
+attachAdjust(slot, function () { return slot.getAttribute("data-slot"); });
+});
+attachAdjust($("#editor-frame"), function () { return editorKey; });
+
+/* ---------- large adjustment editor ---------- */
+function fitEditorFrame() {
+if (!editorKey) return;
+var aspect = canonicalAspect(editorKey);
+var maxW = Math.min(524, window.innerWidth - 64);
+var maxH = Math.max(220, window.innerHeight * 0.5);
+var w = maxW, h = w / aspect;
+if (h > maxH) { h = maxH; w = h * aspect; }
+var frame = $("#editor-frame");
+frame.style.width = w + "px";
+frame.style.height = h + "px";
+}
+function syncEditorControls() {
+if (!editorKey || !photoOf(editorKey)) return;
+var slider = $("#editor-zoom");
+slider.min = minZoom(editorKey);
+slider.max = maxZoom(editorKey);
+slider.value = photoOf(editorKey).zoom;
+$("#editor-zoom-val").textContent = "枠いっぱい比 " + Math.round(photoOf(editorKey).zoom / minZoom(editorKey) * 100) + "%";
+var angle = photoOf(editorKey).angle || 0;
+$("#editor-angle").value = angle;
+$("#editor-angle-val").textContent = (Math.round(angle * 10) / 10) + "\u00b0";
+}
+function syncEditor() {
+if (!editorKey) return;
+var photo = photoOf(editorKey);
+if (!photo) { closeEditor(); return; }
+$("#editor-title").textContent = labelOf(editorKey) + "の位置を調整";
+$("#editor-frame img").src = photo.url;
+fitEditorFrame();
+applyToElement($("#editor-frame"), editorKey);
+syncEditorControls();
+}
+function openEditor(key) {
+if (!photoOf(key)) return;
+editorKey = key;
+$("#editor-overlay").classList.add("open");
+document.body.style.overflow = "hidden";
+syncEditor();
+}
+function closeEditor() {
+editorKey = null;
+$("#editor-overlay").classList.remove("open");
+document.body.style.overflow = "";
+applyAllTransforms();
+}
+$("#editor-overlay").addEventListener("click", function (e) {
+if (e.target === this) closeEditor();
+});
+document.addEventListener("keydown", function (e) {
+if (e.key === "Escape" && editorKey) closeEditor();
+});
+function setAngle(key, deg) {
+var photo = photoOf(key);
+if (!photo) return;
+var wasAtMin = photo.zoom <= minZoom(key) * 1.001;
+photo.angle = Math.min(45, Math.max(-45, deg));
+if (wasAtMin) photo.zoom = minZoom(key);
+applyTransform(key);
+}
+$("#editor-angle").addEventListener("input", function () {
+if (editorKey) setAngle(editorKey, Number(this.value));
+});
+document.addEventListener("click", function (e) {
+var btn = e.target.closest("[data-rotate]");
+if (!btn || !editorKey || !photoOf(editorKey)) return;
+setAngle(editorKey, (photoOf(editorKey).angle || 0) + Number(btn.getAttribute("data-rotate")));
+});
+$("#editor-zoom").addEventListener("input", function () {
+if (!editorKey || !photoOf(editorKey)) return;
+var photo = photoOf(editorKey);
+var newZoom = Number(this.value);
+var ratio = newZoom / photo.zoom;
+photo.cx *= ratio;
+photo.cy *= ratio;
+photo.zoom = newZoom;
+applyTransform(editorKey);
+});
+$("#editor-frame").addEventListener("wheel", function (e) {
+if (!editorKey || !photoOf(editorKey)) return;
+e.preventDefault();
+var photo = photoOf(editorKey);
+var rect = this.getBoundingClientRect();
+var newZoom = Math.min(maxZoom(editorKey), Math.max(minZoom(editorKey), photo.zoom * Math.exp(-e.deltaY * 0.0015)));
+var aspect = canonicalAspect(editorKey);
+var oldSize = sizeFractions(photo, photo.zoom, aspect);
+var newSize = sizeFractions(photo, newZoom, aspect);
+var p = {
+x: (e.clientX - rect.left) / rect.width - 0.5,
+y: (e.clientY - rect.top) / rect.height - 0.5
+};
+photo.cx = p.x - ((p.x - photo.cx) / oldSize.w) * newSize.w;
+photo.cy = p.y - ((p.y - photo.cy) / oldSize.h) * newSize.h;
+photo.zoom = newZoom;
+applyTransform(editorKey);
+}, { passive: false });
+$("#editor-frame").addEventListener("keydown", function (e) {
+if (!editorKey || !photoOf(editorKey)) return;
+var photo = photoOf(editorKey);
+var step = e.shiftKey ? 0.05 : 0.015;
+var handled = true;
+if (e.key === "ArrowLeft") photo.cx -= step;
+else if (e.key === "ArrowRight") photo.cx += step;
+else if (e.key === "ArrowUp") photo.cy -= step;
+else if (e.key === "ArrowDown") photo.cy += step;
+else if (e.key === "[") { setAngle(editorKey, (photo.angle || 0) - 1); return; }
+else if (e.key === "]") { setAngle(editorKey, (photo.angle || 0) + 1); return; }
+else if (e.key === "+" || e.key === "=") photo.zoom *= 1.1;
+else if (e.key === "-") photo.zoom /= 1.1;
+else handled = false;
+if (handled) { e.preventDefault(); applyTransform(editorKey); }
+});
+document.addEventListener("click", function (e) {
+var btn = e.target.closest("[data-editor]");
+if (!btn || !editorKey) return;
+var action = btn.getAttribute("data-editor");
+var photo = photoOf(editorKey);
+if (action === "done") closeEditor();
+else if (action === "replace") openPicker(editorKey);
+else if (action === "fill" && photo) {
+photo.angle = 0; photo.cx = 0; photo.cy = 0; photo.zoom = minZoom(editorKey);
+applyTransform(editorKey);
+}
+});
+
+document.addEventListener("click", function (e) {
+if (Date.now() < suppressClickUntil) return;
+if (e.target.closest(".slot-drag-handle")) return;
+var adj = e.target.closest("[data-adjust]");
+if (adj) { openEditor(adj.getAttribute("data-adjust")); return; }
+var rep = e.target.closest("[data-replace]");
+if (rep) { openPicker(rep.getAttribute("data-replace")); return; }
+var del = e.target.closest("[data-delete]");
+if (del) {
+var key = del.getAttribute("data-delete");
+var old = photoOf(key);
+if (old) URL.revokeObjectURL(old.url);
+setPhoto(key, null);
+refreshPhotoUI(key);
+updateStatus();
+toast(labelOf(key) + "を削除しました");
+return;
+}
+var pick = e.target.closest("[data-pick]");
+if (pick) {
+var pickKey = pick.getAttribute("data-pick");
+if (photoOf(pickKey)) openEditor(pickKey);
+else openPicker(pickKey);
+return;
+}
+var slot = e.target.closest(".slot.has-photo");
+if (slot && !e.target.closest(".slot-tools")) {
+openEditor(slot.getAttribute("data-slot"));
+}
+});
+
+/* drag & drop onto slots */
+$$(".slot").forEach(function (slot) {
+["dragenter", "dragover"].forEach(function (ev) {
+slot.addEventListener(ev, function (e) { e.preventDefault(); slot.classList.add("dragging");});
+});
+["dragleave", "drop"].forEach(function (ev) {
+slot.addEventListener(ev, function (e) { e.preventDefault(); slot.classList.remove("dragging");});
+});
+slot.addEventListener("drop", function (e) {
+var files = e.dataTransfer && e.dataTransfer.files;
+if (!files || files.length === 0) return;
+if (files.length > 1 && slot.getAttribute("data-slot").indexOf("month-") === 0) bulkAssign(files);
+else assignFile(slot.getAttribute("data-slot"), files[0]);
+});
+});
+
+/* ---------- reorder month photos: long-press or handle drag -> swap ---------- */
+function reorderSlotEl(key) { return $('[data-slot="' + key + '"]'); }
+function clearDropTarget() {
+$$(".slot.drop-target").forEach(function (el) { el.classList.remove("drop-target"); });
+}
+function updateReorderTarget(x, y) {
+if (!reorder || !reorder.active) return;
+reorder.lastX = x; reorder.lastY = y;
+reorder.ghost.style.transform = "translate(" + (x - reorder.grabX) + "px," + (y - reorder.grabY) + "px) scale(1.04)";
+var el = document.elementFromPoint(x, y);
+var slot = el && el.closest ? el.closest('.slot[data-slot^="month-"]') : null;
+var targetKey = slot ? slot.getAttribute("data-slot") : null;
+if (targetKey === reorder.sourceKey) targetKey = null;
+if (targetKey !== reorder.targetKey) {
+reorder.targetKey = targetKey;
+clearDropTarget();
+if (targetKey) reorderSlotEl(targetKey).classList.add("drop-target");
+}
+}
+function startReorder(x, y) {
+if (!reorder || reorder.active) return;
+var key = reorder.sourceKey;
+var photo = photoOf(key);
+var slot = reorderSlotEl(key);
+if (!photo || !slot) { reorder = null; return; }
+var rect = slot.getBoundingClientRect();
+var ghost = document.createElement("div");
+ghost.className = "reorder-ghost";
+ghost.style.width = rect.width + "px";
+ghost.style.height = rect.height + "px";
+ghost.style.left = "0px";
+ghost.style.top = "0px";
+ghost.innerHTML = '<img alt=""><span class="ghost-label">' + labelOf(key) + '</span>';
+ghost.querySelector("img").src = photo.url;
+document.body.appendChild(ghost);
+reorder.active = true;
+reorder.ghost = ghost;
+reorder.grabX = x - rect.left;
+reorder.grabY = y - rect.top;
+reorder.targetKey = null;
+slot.classList.add("reorder-source");
+document.body.classList.add("reordering");
+if (navigator.vibrate) navigator.vibrate(12);
+updateReorderTarget(x, y);
+reorder.scrollTimer = setInterval(function () {
+if (!reorder || !reorder.active) return;
+var dy = 0;
+if (reorder.lastY < 84) dy = -14;
+else if (reorder.lastY > window.innerHeight - 96) dy = 14;
+if (dy !== 0) {
+window.scrollBy(0, dy);
+updateReorderTarget(reorder.lastX, reorder.lastY);
+}
+}, 16);
+}
+function endReorder(commit) {
+if (!reorder) return;
+var state = reorder;
+reorder = null;
+clearTimeout(state.timer);
+if (state.scrollTimer) clearInterval(state.scrollTimer);
+if (state.ghost) state.ghost.remove();
+clearDropTarget();
+var source = reorderSlotEl(state.sourceKey);
+if (source) source.classList.remove("reorder-source");
+document.body.classList.remove("reordering");
+if (!state.active) return;
+suppressClickUntil = Date.now() + 450;
+if (!commit || !state.targetKey || state.targetKey === state.sourceKey) return;
+var a = photoOf(state.sourceKey);
+var b = photoOf(state.targetKey);
+setPhoto(state.sourceKey, b);
+setPhoto(state.targetKey, a);
+refreshPhotoUI(state.sourceKey);
+refreshPhotoUI(state.targetKey);
+updateStatus();
+toast(b
+? labelOf(state.sourceKey) + "と" + labelOf(state.targetKey) + "を入れ替えました"
+: labelOf(state.sourceKey) + "を" + labelOf(state.targetKey) + "へ移動しました");
+}
+$$('.slot[data-slot^="month-"]').forEach(function (slot) {
+slot.addEventListener("contextmenu", function (e) {
+if (slot.classList.contains("has-photo")) e.preventDefault();
+});
+slot.addEventListener("pointerdown", function (e) {
+var key = slot.getAttribute("data-slot");
+if (reorder || !photoOf(key)) return;
+if (e.target.closest(".slot-tools")) return;
+if (e.pointerType === "mouse" && e.button !== 0) return;
+var viaHandle = !!e.target.closest(".slot-drag-handle");
+reorder = {
+sourceKey: key, pointerId: e.pointerId, active: false,
+startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY,
+targetKey: null, ghost: null, timer: null, scrollTimer: null, grabX: 0, grabY: 0
+};
+if (viaHandle) {
+e.preventDefault();
+startReorder(e.clientX, e.clientY);
+} else {
+reorder.timer = setTimeout(function () {
+if (reorder && !reorder.active) startReorder(reorder.lastX, reorder.lastY);
+}, 380);
+}
+});
+});
+document.addEventListener("pointerdown", function (e) {
+if (reorder && !reorder.active && e.pointerId !== reorder.pointerId) {
+clearTimeout(reorder.timer); // second finger: pinch, not reorder
+reorder = null;
+}
+});
+document.addEventListener("pointermove", function (e) {
+if (!reorder || e.pointerId !== reorder.pointerId) return;
+reorder.lastX = e.clientX; reorder.lastY = e.clientY;
+if (!reorder.active) {
+if (Math.hypot(e.clientX - reorder.startX, e.clientY - reorder.startY) > 12) {
+clearTimeout(reorder.timer); // moved early: photo pan instead
+reorder = null;
+}
+return;
+}
+e.preventDefault();
+updateReorderTarget(e.clientX, e.clientY);
+}, { passive: false });
+document.addEventListener("pointerup", function (e) {
+if (reorder && e.pointerId === reorder.pointerId) endReorder(true);
+});
+document.addEventListener("pointercancel", function (e) {
+if (reorder && e.pointerId === reorder.pointerId) endReorder(false);
+});
+document.addEventListener("keydown", function (e) {
+if (e.key === "Escape" && reorder && reorder.active) endReorder(false);
+});
+
+/* ---------- fields ---------- */
+function fmtDate(v) {
+if (!v) return "";
+var p = v.split("-");
+return p[0] + "." + p[1] + "." + p[2];
+}
+function fmtDateJa(v) {
+if (!v) return "";
+var p = v.split("-");
+return p[0] + "年" + Number(p[1]) + "月" + Number(p[2]) + "日";
+}
+function fmtWeight(v) {
+if (v === "" || v == null) return "";
+var n = Number(v);
+return isNaN(n)? String(v): n.toLocaleString("ja-JP");
+}
+/* ---------- text fitting: how many characters fit on one line ----------
+   Every text element has a fixed box (in cqw, 1cqw = 1% of canvas width).
+   The font shrinks from its base size so the measured text width plus
+   letter-spacing always fits the box: text can never spill onto the photo
+   frame or decorations. The same specs drive the preview and the PNG
+   export, and the counters under the inputs show the recommended maximum
+   (the count at which shrinking becomes noticeable) for the design that
+   is currently selected. */
+var measureCtx = document.createElement("canvas").getContext("2d");
+var FONT_MINCHO = "'Shippori Mincho B1', serif";
+var FONT_CORMORANT = "'EB Garamond', 'Shippori Mincho B1', serif";
+function charCount(text) { return Array.from(text).length; }
+function textWidthEm(text, weight, family) {
+measureCtx.font = weight + " 100px " + family;
+return measureCtx.measureText(text).width / 100;
+}
+function fitSize(text, base, box, lsEm, weight, family) {
+/* +2*lsEm: in the preview, letter-spacing also trails the last glyph
+   and text-indent adds one more spacing at the start, so the rendered
+   line is that much wider than the spaced-text width used in export */
+var widthEm = textWidthEm(text, weight, family) + lsEm * (charCount(text) + 1);
+return Math.min(base, box / Math.max(widthEm, 0.01));
+}
+function applyFit(id, spec) {
+var el = document.getElementById(id);
+el.style.fontSize = spec.size + "cqw";
+el.style.letterSpacing = spec.ls + "em";
+el.style.textIndent = spec.ls + "em";
+return el;
+}
+
+/* memorial canvas specs (info column is 44.9cqw wide) */
+function memKanjiSpec() {
+var text = fields.kanji || "お名前";
+var n = charCount(text.replace(/\s+/g, ""));
+var ls = n <= 7 ? 0.22 : 0.14;
+var base = 4.7;
+return { text: text, ls: ls, size: fitSize(text, base, 43.5, ls, 600, FONT_MINCHO) };
+}
+function memRomajiSpec() {
+var text = (fields.romaji || "Name").toUpperCase();
+var n = charCount(text);
+var ls = n <= 8 ? 0.44 : n <= 12 ? 0.34 : 0.26;
+return { text: text, ls: ls, size: fitSize(text, 2.95, 43.5, ls, 500, FONT_CORMORANT) };
+}
+function memBirthdateSize() {
+var date = fmtDate(fields.birthdate) || "----.--.--";
+var widthEm = 4 * 0.78 + textWidthEm(date, 500, FONT_CORMORANT);
+return Math.min(3.3, (43.5 - 0.8) / widthEm);
+}
+
+/* recommended maxima shown in the counters */
+function textLimits() {
+return {
+memKanji: 8, memRomaji: 16
+};
+}
+function setGuide(countId, noteId, inputId, count, max, note, overNote) {
+var counter = document.getElementById(countId);
+var noteEl = document.getElementById(noteId);
+var input = document.getElementById(inputId);
+var over = count > max;
+counter.textContent = count + " / " + max + "文字";
+counter.classList.toggle("is-over", over);
+counter.classList.toggle("is-near", !over && count >= Math.ceil(max * 0.8));
+noteEl.textContent = over ? overNote : note;
+noteEl.classList.toggle("is-over", over);
+if (input && input.closest) {
+var field = input.closest(".field");
+if (field) field.classList.toggle("is-over", over);
+}
+}
+function updateCharGuides() {
+var limits = textLimits();
+var kanjiCount = charCount(fields.kanji.replace(/\s+/g, ""));
+var romajiCount = charCount(fields.romaji.replace(/\s+/g, ""));
+var md = "このデザイン";
+setGuide("count-mem-kanji", "note-mem-kanji", "f-mem-kanji",
+kanjiCount, limits.memKanji,
+md + "は1行に" + limits.memKanji + "文字まで入ります（空白は数えません）。",
+limits.memKanji + "文字を超えると、1行に収めるため文字が小さくなります。");
+setGuide("count-mem-romaji", "note-mem-romaji", "f-mem-romaji",
+romajiCount, limits.memRomaji,
+md + "は字間を空けて1行に" + limits.memRomaji + "文字まで入ります。",
+limits.memRomaji + "文字を超えると、字間を詰めて文字も小さくなります。");
+var bar = document.getElementById("char-limits");
+bar.innerHTML = "<strong>" + designName(memDesign) + "の文字の目安</strong>　" +
+"名前（漢字）1行に" + limits.memKanji + "文字まで／ローマ字" + limits.memRomaji + "文字まで。" +
+"超えた分は、枠からはみ出さないよう文字が自動で小さくなります。";
+}
+
+function setPreviewText(id, value, placeholder) {
+var el = document.getElementById(id);
+el.textContent = value || placeholder;
+el.classList.toggle("is-placeholder",!value);
+}
+
+function fmtCm(v) {
+if (v === "" || v == null) return "--.-";
+var n = Number(v);
+return isNaN(n) ? String(v) : n.toFixed(1);
+}
+function growthHeight() {
+var diff = "";
+if (fields.height !== "" && fields.height1y !== "") {
+var d = Number(fields.height1y) - Number(fields.height);
+if (!isNaN(d)) diff = (d >= 0 ? "+" : "") + d.toFixed(1) + " cm";
+}
+return {
+values: "出生時 " + fmtCm(fields.height) + "cm → 1歳時 " + fmtCm(fields.height1y) + "cm",
+diff: diff
+};
+}
+function growthWeight() {
+var diff = "";
+if (fields.weight !== "" && fields.weight1y !== "") {
+var d = Number(fields.weight1y) - Number(fields.weight);
+if (!isNaN(d)) diff = (d >= 0 ? "+" : "") + fmtWeight(Math.round(d)) + " g";
+}
+return {
+values: "出生時 " + (fields.weight !== "" ? fmtWeight(fields.weight) : "----") + "g → 1歳時 " +
+(fields.weight1y !== "" ? fmtWeight(fields.weight1y) : "----") + "g",
+diff: diff
+};
+}
+
+function updatePreview() {
+var memKanji = memKanjiSpec();
+setPreviewText("pv-mem-kanji", fields.kanji, "お名前");
+applyFit("pv-mem-kanji", memKanji);
+var memRomaji = memRomajiSpec();
+setPreviewText("pv-mem-romaji", fields.romaji, "Name");
+applyFit("pv-mem-romaji", memRomaji);
+setPreviewText("pv-mem-birthdate", fmtDate(fields.birthdate), "----.--.--");
+document.querySelector(".mem-birthdate").style.fontSize = memBirthdateSize() + "cqw";
+var gh = growthHeight(), gw = growthWeight();
+[["pv-growth-height", gh.values], ["pv-growth-weight", gw.values]].forEach(function (pair) {
+var el = document.getElementById(pair[0]);
+el.textContent = pair[1];
+el.style.fontSize = fitSize(pair[1], 2.35, 33, 0, 500, FONT_CORMORANT) + "cqw";
+});
+[["pv-growth-height-diff", gh.diff, "+--.- cm"],
+ ["pv-growth-weight-diff", gw.diff, "+---- g"]].forEach(function (pair) {
+setPreviewText(pair[0], pair[1], pair[2]);
+document.getElementById(pair[0]).style.fontSize =
+fitSize(pair[1] || pair[2], 2.7, 27, 0, 500, FONT_CORMORANT) + "cqw";
+});
+updateCharGuides();
+}
+
+$$("[data-field]").forEach(function (input) {
+input.addEventListener("input", function () {
+var key = input.getAttribute("data-field");
+fields[key] = input.value.trim();
+$$('[data-field="' + key + '"]').forEach(function (other) {
+if (other!== input) other.value = input.value;
+});
+updatePreview();
+updateStatus();
+});
+});
+
+/* ---------- status / missing ---------- */
+function requirements() {
+var reqs = [];
+reqs.push({ label: "受注番号", done:!!fields.orderNumber, target: "#f-order-number"});
+MONTHS.forEach(function (label, i) {
+reqs.push({ label: label + "の写真", done:!!photos.months[i], target: '[data-slot="month-' + i + '"]'});
+});
+reqs.push({ label: "お名前（漢字）", done:!!fields.kanji, target: "#f-mem-kanji"});
+reqs.push({ label: "お名前（ローマ字）", done:!!fields.romaji, target: "#f-mem-romaji"});
+reqs.push({ label: "生年月日", done:!!fields.birthdate, target: "#f-mem-birthdate"});
+reqs.push({ label: "出生時の身長", done: fields.height!== "", target: "#f-mem-height"});
+reqs.push({ label: "出生時の体重", done: fields.weight!== "", target: "#f-mem-weight"});
+reqs.push({ label: "1歳時の身長", done: fields.height1y!== "", target: "#f-mem-height1y"});
+reqs.push({ label: "1歳時の体重", done: fields.weight1y!== "", target: "#f-mem-weight1y"});
+return reqs;
+}
+
+function updateStatus() {
+var reqs = requirements();
+var done = reqs.filter(function (r) { return r.done;}).length;
+var missing = reqs.filter(function (r) { return!r.done;});
+var pct = Math.round(done / reqs.length * 100);
+
+$("#status-count").textContent = done + " / " + reqs.length + " 完了（" + pct + "%）";
+$("#progress-bar").style.width = pct + "%";
+$("#status").classList.toggle("done", missing.length === 0);
+$("#status-title").textContent = missing.length === 0
+? "入力の進み具合"
+: "あと" + missing.length + "件で完成です（タップでその場所へ）";
+
+$("#missing-list").innerHTML = missing.map(function (r) {
+return '<button type="button" class="missing-chip" data-goto="' + r.target + '">' + r.label + ' ・未入力</button>';
+}).join("");
+}
+
+document.addEventListener("click", function (e) {
+var chip = e.target.closest("[data-goto]");
+if (!chip) return;
+var el = $(chip.getAttribute("data-goto"));
+if (el) {
+el.scrollIntoView({ behavior: "smooth", block: "center"});
+if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") setTimeout(function () { el.focus({ preventScroll: true});}, 450);
+}
+});
+
+/* ---------- copy ---------- */
+function copyText() {
+var lines = [];
+lines.push("【1歳メモリアルキャンバス 注文内容】");
+lines.push("受注番号：" + (fields.orderNumber || "未入力"));
+lines.push("デザイン：" + designName(memDesign) + "（" + DESIGNS[designIndex(memDesign)].sub + "）");
+lines.push("お名前（漢字）：" + (fields.kanji || "未入力"));
+lines.push("お名前（ローマ字）：" + (fields.romaji || "未入力"));
+lines.push("生年月日：" + (fmtDateJa(fields.birthdate) || "未入力"));
+lines.push("出生時の身長：" + (fields.height!== ""? fields.height + "cm": "未入力"));
+lines.push("出生時の体重：" + (fields.weight!== ""? fmtWeight(fields.weight) + "g": "未入力"));
+lines.push("1歳時の身長：" + (fields.height1y!== ""? fields.height1y + "cm": "未入力"));
+lines.push("1歳時の体重：" + (fields.weight1y!== ""? fmtWeight(fields.weight1y) + "g": "未入力"));
+if (growthHeight().diff) lines.push("身長の差：" + growthHeight().diff);
+if (growthWeight().diff) lines.push("体重の差：" + growthWeight().diff);
+lines.push("お写真：");
+MONTHS.forEach(function (label, i) {
+lines.push("　" + label + "：" + (photos.months[i]? "選択済み": "未選択") + (photos.months[i] && photos.months[i].angle ? "（傾き " + photos.months[i].angle + "度）" : ""));
+});
+return lines.join("\n");
+}
+
+function doCopy() {
+var text = copyText();
+function fallback() {
+var ta = document.createElement("textarea");
+ta.value = text;
+ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta);
+ta.select();
+try { document.execCommand("copy"); toast("入力内容をコピーしました");}
+catch (err) { toast("コピーできませんでした");}
+document.body.removeChild(ta);
+}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () {
+toast("入力内容をコピーしました。注文時に貼り付けてください");
+}, fallback);
+} else fallback();
+}
+
+/* ---------- PNG download (drawn on canvas) ---------- */
+var W = 1320, H = 1638; // preview size; print render rescales W/H
+var DRAW_K = 1; // scale vs preview size, for fonts / fixed offsets
+function px(v) { return v * DRAW_K; }
+
+function roundRect(ctx, x, y, w, h, r) {
+ctx.beginPath();
+ctx.moveTo(x + r, y);
+ctx.arcTo(x + w, y, x + w, y + h, r);
+ctx.arcTo(x + w, y + h, x, y + h, r);
+ctx.arcTo(x, y + h, x, y, r);
+ctx.arcTo(x, y, x + w, y, r);
+ctx.closePath();
+}
+
+function drawCover(ctx, photo, x, y, w, h, emptyLabel, label, opts) {
+opts = opts || {};
+var radius = opts.radius != null ? opts.radius : px(2);
+ctx.save();
+if (opts.arch) {
+ctx.beginPath();
+ctx.moveTo(x, y + h);
+ctx.lineTo(x, y + w / 2);
+ctx.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0);
+ctx.lineTo(x + w, y + h);
+ctx.closePath();
+} else {
+roundRect(ctx, x, y, w, h, radius);
+}
+ctx.clip();
+ctx.fillStyle = opts.emptyBg || "#eef0f4";
+ctx.fillRect(x, y, w, h);
+if (photo && photo.img) {
+var zoom = Math.max(photo.zoom || 0, coverZoomFor(photo, w / h));
+var size = sizeFractions(photo, zoom, w / h);
+var dw = size.w * w, dh = size.h * h;
+var clamped = clampCenterFor(photo, zoom, w / h, photo.cx || 0, photo.cy || 0);
+ctx.save();
+ctx.translate(x + w / 2 + clamped[0] * w, y + h / 2 + clamped[1] * h);
+ctx.rotate(angleRad(photo));
+ctx.drawImage(photo.img, -dw / 2, -dh / 2, dw, dh);
+ctx.restore();
+} else {
+ctx.fillStyle = opts.emptyBg || "#eef0f4";
+ctx.fillRect(x, y, w, h);
+ctx.fillStyle = opts.emptyInk || "#8b93ad";
+ctx.font = "700 " + Math.max(px(26), Math.min(px(44), w * 0.11)) + "px 'Zen Kaku Gothic New', sans-serif";
+ctx.textAlign = "center"; ctx.textBaseline = "middle";
+ctx.fillText(emptyLabel, x + w / 2, y + h / 2);
+}
+ctx.restore();
+if (opts.outline) {
+ctx.save();
+ctx.strokeStyle = opts.outline;
+ctx.lineWidth = px(3);
+if (opts.dashedOutline) ctx.setLineDash([px(9), px(7)]);
+if (opts.arch) {
+ctx.beginPath();
+ctx.moveTo(x - px(7), y + h + px(2));
+ctx.lineTo(x - px(7), y + w / 2);
+ctx.arc(x + w / 2, y + w / 2, w / 2 + px(7), Math.PI, 0);
+ctx.lineTo(x + w + px(7), y + h + px(2));
+} else {
+roundRect(ctx, x + px(6), y + px(6), w - px(12), h - px(12), Math.max(px(2), radius - px(6)));
+}
+ctx.stroke();
+ctx.restore();
+}
+if (label) {
+ctx.font = "700 " + px(34) + "px 'Zen Kaku Gothic New', sans-serif";
+var tw = ctx.measureText(label).width;
+var lx = opts.labelCenter ? x + (w - tw - px(52)) / 2 : x + px(14);
+var ly = y + h - px(60);
+ctx.fillStyle = opts.labelBg || (label === "1歳" ? "#1f2a5a" : "rgba(253,252,248,.94)");
+roundRect(ctx, lx, ly, tw + px(52), px(48), px(24));
+ctx.fill();
+ctx.fillStyle = opts.labelInk || (label === "1歳" ? "#ffffff" : "#1f2a5a");
+ctx.textAlign = "center"; ctx.textBaseline = "middle";
+ctx.fillText(label, lx + (tw + px(52)) / 2, ly + px(25));
+}
+}
+
+function drawSpacedText(ctx, text, cx, y, spacing) {
+var chars = Array.from(text);
+var widths = chars.map(function (ch) { return ctx.measureText(ch).width; });
+var total = widths.reduce(function (a, b) { return a + b; }, 0) + spacing * Math.max(0, chars.length - 1);
+var x = cx - total / 2;
+var prevAlign = ctx.textAlign;
+ctx.textAlign = "left";
+chars.forEach(function (ch, i) { ctx.fillText(ch, x, y); x += widths[i] + spacing; });
+ctx.textAlign = prevAlign;
+return total;
+}
+function drawSpacedLeft(ctx, text, x, y, spacing) {
+var prevAlign = ctx.textAlign;
+ctx.textAlign = "left";
+Array.from(text).forEach(function (ch) {
+ctx.fillText(ch, x, y);
+x += ctx.measureText(ch).width + spacing;
+});
+ctx.textAlign = prevAlign;
+}
+
+var MEM_THEMES = {
+bluegray: { bg: "#fdfcf9", ink: "#3f3a36", accent: "#7d99a8", soft: "#dbe5ea", badgeInk: "#4e6b7a", emptyBg: "#eef2f4", emptyInk: "#93a7b1" }
+};
+
+function drawMemorial(ctx) {
+var th = MEM_THEMES[memDesign] || MEM_THEMES.bluegray;
+var u = W / 100; /* 1cqw in px */
+ctx.fillStyle = th.bg; ctx.fillRect(0, 0, W, H); // background bleeds to the edge
+var safe = 5.45 * u; // 12mm safe margin: every element stays inside
+var innerW = W - safe * 2;
+var topH = 36 * u;
+var mainW = innerW * 0.46;
+var infoX = safe + mainW + 3.2 * u, infoW = W - safe - infoX, cx = infoX + infoW / 2;
+var growthY = safe + topH + 1.1 * u, growthH = 10.8 * u;
+var headY = growthY + growthH + 2.2 * u;
+var gridY = headY + 2.4 * u, gridH = H - safe - gridY;
+var gapX = 1.6 * u, gapY = 4.2 * u, labelH = 3.11 * u;
+var cellW = (innerW - gapX * 3) / 4;
+var cellPhotoH = (gridH - gapY * 2) / 3 - labelH;
+
+function star(x, y, r, color) {
+ctx.fillStyle = color; ctx.beginPath();
+ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y);
+ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y);
+ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill();
+}
+/* decorations behind the text, clear of the name/title area */
+star(W * 0.907, H * 0.0685, 2.3 * u, "#7d99a8");
+star(W * 0.844, H * 0.1029, 1.6 * u, "#c9b98a");
+star(W * 0.927, H * 0.1305, 1.3 * u, "#c9b98a");
+star(W * 0.534, H * 0.0713, 1.4 * u, "#c9b98a");
+
+function frameOpts() {
+return {
+radius: px(3),
+emptyBg: th.emptyBg, emptyInk: th.emptyInk
+};
+}
+var mainOpts = frameOpts();
+mainOpts.radius = px(3);
+drawCover(ctx, photos.months[12], safe, safe, mainW, topH, "1歳の写真", null, mainOpts);
+
+/* title / name / birthdate (positions and fitted sizes match the preview) */
+ctx.textAlign = "center"; ctx.textBaseline = "middle";
+ctx.fillStyle = th.accent;
+ctx.font = "700 " + 2.15 * u + "px 'Shippori Mincho B1', serif";
+drawSpacedText(ctx, "1歳のお誕生日", cx, H * 0.054, 2.15 * u * 0.34);
+
+ctx.font = "italic 600 " + 8.97 * u + "px 'EB Garamond', serif";
+ctx.fillStyle = th.accent;
+ctx.fillText("1st", cx, H * 0.093);
+ctx.font = "italic 600 " + 7.8 * u + "px 'EB Garamond', serif";
+ctx.fillStyle = th.ink;
+ctx.fillText("Birthday", cx, H * 0.15);
+
+var grY = H * 0.19;
+ctx.fillStyle = "#8d857b";
+ctx.font = "600 " + 2.1 * u + "px 'EB Garamond', 'Shippori Mincho B1', serif";
+var grW = drawSpacedText(ctx, "GROWTH RECORD", cx, grY, 2.1 * u * 0.42);
+ctx.strokeStyle = th.accent; ctx.globalAlpha = 0.65; ctx.lineWidth = px(2);
+[[cx - grW / 2 - 5.8 * u, cx - grW / 2 - 1.6 * u], [cx + grW / 2 + 1.6 * u, cx + grW / 2 + 5.8 * u]]
+.forEach(function (seg) {
+ctx.beginPath(); ctx.moveTo(seg[0], grY); ctx.lineTo(seg[1], grY); ctx.stroke();
+});
+ctx.globalAlpha = 1;
+
+var kanjiSpec = memKanjiSpec();
+ctx.fillStyle = fields.kanji ? th.ink : "#c9bda6";
+ctx.font = "600 " + kanjiSpec.size * u + "px 'Shippori Mincho B1', serif";
+drawSpacedText(ctx, kanjiSpec.text, cx, H * 0.225, kanjiSpec.size * u * kanjiSpec.ls);
+var romajiSpec = memRomajiSpec();
+ctx.fillStyle = fields.romaji ? th.accent : "#c9bda6";
+ctx.font = "500 " + romajiSpec.size * u + "px 'EB Garamond', serif";
+drawSpacedText(ctx, romajiSpec.text, cx, H * 0.255, romajiSpec.size * u * romajiSpec.ls);
+var bdSize = memBirthdateSize();
+var bdDate = fmtDate(fields.birthdate) || "----.--.--";
+ctx.fillStyle = fields.birthdate ? th.ink : "#c9bda6";
+ctx.font = "600 " + bdSize * 0.78 * u + "px 'Shippori Mincho B1', serif";
+var bdLabelW = ctx.measureText("生年月日").width;
+ctx.font = "500 " + bdSize * u + "px 'EB Garamond', 'Shippori Mincho B1', serif";
+var bdDateW = ctx.measureText(bdDate).width + bdSize * u * 0.08 * Math.max(0, bdDate.length - 1);
+var bdX = cx - (bdLabelW + 0.8 * u + bdDateW) / 2;
+var bdY = H * 0.283;
+ctx.textAlign = "left";
+ctx.font = "600 " + bdSize * 0.78 * u + "px 'Shippori Mincho B1', serif";
+ctx.fillStyle = "#8d857b";
+ctx.fillText("生年月日", bdX, bdY);
+ctx.font = "500 " + bdSize * u + "px 'EB Garamond', 'Shippori Mincho B1', serif";
+ctx.fillStyle = fields.birthdate ? th.ink : "#c9bda6";
+drawSpacedLeft(ctx, bdDate, bdX + bdLabelW + 0.8 * u, bdY, bdSize * u * 0.08);
+ctx.textAlign = "center";
+
+/* growth comparison strip */
+ctx.strokeStyle = "#ddd5c8"; ctx.lineWidth = px(2);
+[growthY, growthY + growthH].forEach(function (yy) {
+ctx.beginPath(); ctx.moveTo(safe, yy); ctx.lineTo(W - safe, yy); ctx.stroke();
+});
+var msgW = innerW * 0.21;
+var colW = (innerW - msgW) / 2;
+[safe + msgW, safe + msgW + colW].forEach(function (xx) {
+ctx.beginPath(); ctx.moveTo(xx, growthY + 1 * u); ctx.lineTo(xx, growthY + growthH - 1 * u); ctx.stroke();
+});
+ctx.fillStyle = th.ink;
+var msgLines = ["こんなに", "大きく", "なりました"];
+ctx.font = "600 " + 2.35 * u + "px 'Shippori Mincho B1', serif";
+var msgLineH = 3.17 * u;
+msgLines.forEach(function (line, i) {
+ctx.fillText(line, safe + msgW / 2,
+growthY + growthH / 2 + (i - (msgLines.length - 1) / 2) * msgLineH);
+});
+function growthCol(index, label, labelEn, values, diff, diffPlaceholder) {
+var ccx = safe + msgW + colW * (index + 0.5);
+ctx.fillStyle = th.ink;
+ctx.font = "700 " + 2.2 * u + "px 'Shippori Mincho B1', serif";
+var labelW = ctx.measureText(label).width;
+ctx.font = "600 " + 2.2 * 0.82 * u + "px 'EB Garamond', serif";
+var labelEnW = ctx.measureText(labelEn).width + 2.2 * 0.82 * u * 0.18 * (labelEn.length - 1);
+var labelX = ccx - (labelW + 0.7 * u + labelEnW) / 2;
+ctx.textAlign = "left";
+ctx.font = "700 " + 2.2 * u + "px 'Shippori Mincho B1', serif";
+ctx.fillText(label, labelX, growthY + 2.0 * u);
+ctx.font = "600 " + 2.2 * 0.82 * u + "px 'EB Garamond', serif";
+ctx.fillStyle = th.accent;
+drawSpacedLeft(ctx, labelEn, labelX + labelW + 0.7 * u, growthY + 2.0 * u, 2.2 * 0.82 * u * 0.18);
+ctx.textAlign = "center";
+ctx.fillStyle = th.ink;
+var vSize = fitSize(values, 2.35, 33, 0, 500, FONT_CORMORANT);
+ctx.font = "500 " + vSize * u + "px 'EB Garamond', 'Shippori Mincho B1', serif";
+ctx.fillText(values, ccx, growthY + 4.6 * u);
+var badgeText = diff || diffPlaceholder;
+var bSize = fitSize(badgeText, 2.7, 27, 0, 500, FONT_CORMORANT);
+ctx.font = "500 " + bSize * u + "px 'EB Garamond', serif";
+var bw = ctx.measureText(badgeText).width + 5.6 * u;
+var badgeH = 3.5 * u;
+ctx.fillStyle = th.soft;
+roundRect(ctx, ccx - bw / 2, growthY + growthH - 1 * u - badgeH, bw, badgeH, badgeH / 2); ctx.fill();
+ctx.fillStyle = diff ? th.badgeInk : "#b8ab94";
+ctx.fillText(badgeText, ccx, growthY + growthH - 1 * u - badgeH / 2);
+}
+var gh = growthHeight(), gw = growthWeight();
+growthCol(0, "身長", "HEIGHT", gh.values, gh.diff, "+--.- cm");
+growthCol(1, "体重", "WEIGHT", gw.values, gw.diff, "+---- g");
+
+/* monthly heading */
+ctx.fillStyle = "#8d857b";
+ctx.font = "600 " + 2.3 * u + "px 'EB Garamond', serif";
+var mhW = drawSpacedText(ctx, "MONTHLY PHOTO", W / 2, headY, 2.3 * u * 0.44);
+ctx.strokeStyle = "#ddd5c8"; ctx.lineWidth = px(2);
+[[safe, W / 2 - mhW / 2 - 1.8 * u], [W / 2 + mhW / 2 + 1.8 * u, W - safe]].forEach(function (seg) {
+ctx.beginPath(); ctx.moveTo(seg[0], headY); ctx.lineTo(seg[1], headY); ctx.stroke();
+});
+
+/* month grid: label below each photo */
+for (var i = 0; i < 12; i++) {
+var col = i % 4, row = Math.floor(i / 4);
+var fx = safe + col * (cellW + gapX);
+var fy = gridY + row * (cellPhotoH + labelH + gapY);
+drawCover(ctx, photos.months[i], fx, fy, cellW, cellPhotoH, MONTHS[i], null, frameOpts());
+ctx.font = "600 " + 2.15 * u + "px 'Shippori Mincho B1', serif";
+ctx.fillStyle = th.ink;
+ctx.fillText(MONTHS[i], fx + cellW / 2, fy + cellPhotoH + labelH / 2 + 0.2 * u);
+}
+
+}
+
+/* Insert a pHYs chunk so print software opens the PNG at its real
+physical size (F3) instead of assuming 72dpi. crc32 is defined below. */
+function withPngDpi(blob, dpi) {
+return blob.arrayBuffer().then(function (buf) {
+var bytes = new Uint8Array(buf);
+if (bytes.length < 33 || bytes[0] !== 0x89 || bytes[1] !== 0x50 || bytes[2] !== 0x4E || bytes[3] !== 0x47) return blob;
+var ihdrLen = new DataView(buf).getUint32(8);
+var insertAt = 8 + 12 + ihdrLen; // signature + IHDR chunk
+if (insertAt > bytes.length) return blob;
+var ppm = Math.round(dpi / 0.0254);
+var chunk = new Uint8Array(21);
+var dv = new DataView(chunk.buffer);
+dv.setUint32(0, 9);
+chunk.set([0x70, 0x48, 0x59, 0x73], 4); // "pHYs"
+dv.setUint32(8, ppm);
+dv.setUint32(12, ppm);
+chunk[16] = 1; // unit: metre
+dv.setUint32(17, crc32(chunk.subarray(4, 17)));
+var out = new Uint8Array(bytes.length + chunk.length);
+out.set(bytes.subarray(0, insertAt), 0);
+out.set(chunk, insertAt);
+out.set(bytes.subarray(insertAt), insertAt + chunk.length);
+return new Blob([out], { type: "image/png" });
+}).catch(function () { return blob; });
+}
+function renderBlob(width, height, dpi) {
+return new Promise(function (resolve, reject) {
+var finish = function () {
+var prevW = W, prevH = H, prevK = DRAW_K;
+W = width; H = height; DRAW_K = width / 1320;
+var canvas = document.createElement("canvas");
+canvas.width = W; canvas.height = H;
+var ctx = canvas.getContext("2d");
+drawMemorial(ctx);
+W = prevW; H = prevH; DRAW_K = prevK;
+canvas.toBlob(function (blob) {
+if (blob) resolve(dpi ? withPngDpi(blob, dpi) : blob);
+else reject(new Error("render failed"));
+}, "image/png");
+};
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(finish, finish);
+else finish();
+});
+}
+function downloadBlob(blob, filename) {
+var url = URL.createObjectURL(blob);
+var a = document.createElement("a");
+a.href = url;
+a.download = filename;
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+}
+function canvasName() {
+return "1歳メモリアルキャンバス";
+}
+function missingCount() {
+return requirements().filter(function (r) { return !r.done; }).length;
+}
+function previewSize() {
+return [1320, 1638];
+}
+function printSize() {
+return [2600, 3228];
+}
+function doDownload() {
+var size = previewSize();
+renderBlob(size[0], size[1]).then(function (blob) {
+downloadBlob(blob, canvasName() + "_プレビュー.png");
+var missing = missingCount();
+toast(missing > 0
+? "画像を保存しました（未入力が" + missing + "件あります）"
+: "プレビュー画像を保存しました");
+}).catch(function () { toast("画像を作れませんでした"); });
+}
+function doPrintPng() {
+toast("印刷用PNGを作成しています…");
+var size = printSize();
+renderBlob(size[0], size[1], 300).then(function (blob) {
+downloadBlob(blob, canvasName() + "_印刷用_F3_300dpi.png");
+var missing = missingCount();
+toast(missing > 0
+? "印刷用PNGを保存しました（未入力が" + missing + "件あります）"
+: "印刷用PNG（" + size[0] + "×" + size[1] + "px）を保存しました");
+}).catch(function () { toast("印刷用PNGを作れませんでした"); });
+}
+
+/* ---------- order data ZIP (export / import) ----------
+One file holding everything: a print-ready PNG (F3, 300dpi, real
+physical size embedded) the seller can print as-is, plus the original
+photos, each frame's position/zoom and the text fields, so the order
+can still be reopened and adjusted here if a correction is needed. */
+var ALL_KEYS = MONTHS.map(function (_, i) { return "month-" + i; });
+
+var CRC_TABLE = null;
+function crc32(bytes) {
+if (!CRC_TABLE) {
+CRC_TABLE = new Int32Array(256);
+for (var n = 0; n < 256; n++) {
+var c = n;
+for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+CRC_TABLE[n] = c;
+}
+}
+var crc = -1;
+for (var i = 0; i < bytes.length; i++) {
+crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ bytes[i]) & 0xFF];
+}
+return (crc ^ -1) >>> 0;
+}
+function dosDateTime(d) {
+var time = ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | ((d.getSeconds() >> 1) & 31);
+var date = (((Math.max(1980, d.getFullYear()) - 1980) & 127) << 9) |
+(((d.getMonth() + 1) & 15) << 5) | (d.getDate() & 31);
+return { time: time, date: date };
+}
+/* files: [{name, blob}] -> stored (uncompressed) ZIP blob */
+function makeZip(files) {
+var encoder = new TextEncoder();
+var now = dosDateTime(new Date());
+return Promise.all(files.map(function (f) {
+return f.blob.arrayBuffer().then(function (buf) {
+return { name: f.name, nameBytes: encoder.encode(f.name), data: new Uint8Array(buf) };
+});
+})).then(function (entries) {
+var parts = [];
+var central = [];
+var offset = 0;
+entries.forEach(function (entry) {
+var crc = crc32(entry.data);
+var local = new DataView(new ArrayBuffer(30));
+local.setUint32(0, 0x04034b50, true);
+local.setUint16(4, 20, true);
+local.setUint16(6, 0x0800, true); // UTF-8 filenames
+local.setUint16(8, 0, true); // stored
+local.setUint16(10, now.time, true);
+local.setUint16(12, now.date, true);
+local.setUint32(14, crc, true);
+local.setUint32(18, entry.data.length, true);
+local.setUint32(22, entry.data.length, true);
+local.setUint16(26, entry.nameBytes.length, true);
+local.setUint16(28, 0, true);
+parts.push(new Uint8Array(local.buffer), entry.nameBytes, entry.data);
+
+var cen = new DataView(new ArrayBuffer(46));
+cen.setUint32(0, 0x02014b50, true);
+cen.setUint16(4, 20, true);
+cen.setUint16(6, 20, true);
+cen.setUint16(8, 0x0800, true);
+cen.setUint16(10, 0, true);
+cen.setUint16(12, now.time, true);
+cen.setUint16(14, now.date, true);
+cen.setUint32(16, crc, true);
+cen.setUint32(20, entry.data.length, true);
+cen.setUint32(24, entry.data.length, true);
+cen.setUint16(28, entry.nameBytes.length, true);
+cen.setUint32(42, offset, true);
+central.push(new Uint8Array(cen.buffer), entry.nameBytes);
+
+offset += 30 + entry.nameBytes.length + entry.data.length;
+});
+var cdStart = offset;
+var cdSize = central.reduce(function (sum, p) { return sum + p.length; }, 0);
+var end = new DataView(new ArrayBuffer(22));
+end.setUint32(0, 0x06054b50, true);
+end.setUint16(8, entries.length, true);
+end.setUint16(10, entries.length, true);
+end.setUint32(12, cdSize, true);
+end.setUint32(16, cdStart, true);
+return new Blob(parts.concat(central, [new Uint8Array(end.buffer)]), { type: "application/zip" });
+});
+}
+function photoExt(photo) {
+var m = /\.([a-z0-9]+)$/i.exec(photo.name || "");
+if (m) return m[1].toLowerCase().replace("jpeg", "jpg");
+var type = (photo.file && photo.file.type) || "";
+if (type.indexOf("png") >= 0) return "png";
+if (type.indexOf("webp") >= 0) return "webp";
+if (type.indexOf("gif") >= 0) return "gif";
+return "jpg";
+}
+var lastOrderFile = null; // { blob, filename } for the share button in the guide
+
+function canShareFile(file) {
+return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+}
+function shareOrderFile(blob, filename) {
+var file = new File([blob], filename, { type: "application/zip" });
+if (!canShareFile(file)) return Promise.reject(new Error("share-unsupported"));
+return navigator.share({
+files: [file],
+title: "入稿データ",
+text: "1歳メモリアルキャンバスの入稿データです。添付ファイルをご確認ください。"
+});
+}
+function showSendGuide(filename, missing, saved) {
+$("#guide-title").textContent = saved === false
+? "送り方のご案内"
+: "保存できました。送り方のご案内";
+$("#guide-lead").textContent = saved === false
+? "下の「送る（共有）」ボタンを押すと共有画面が開くので、メールを選んで添付して送ってください。ファイルを保存してから送る場合は、「入稿データを保存」を押して、次の手順でお願いします。"
+: "入稿データのファイルを保存しました。下の「送る（共有）」ボタンを押すと共有画面が開くので、メールを選んで添付して送ってください。保存したファイルから送る場合は、次の手順でお願いします。";
+$("#guide-filename").textContent = filename;
+var miss = $("#guide-missing");
+if (missing > 0) {
+miss.textContent = "※未入力が" + missing + "件あります。送る前に、入力内容をご確認ください。";
+miss.classList.add("show");
+} else {
+miss.textContent = "";
+miss.classList.remove("show");
+}
+var shareBtn = $("#guide-share");
+var probe = lastOrderFile
+? new File([lastOrderFile.blob], lastOrderFile.filename, { type: "application/zip" })
+: null;
+shareBtn.style.display = probe && canShareFile(probe) ? "" : "none";
+$("#guide-overlay").classList.add("open");
+$("#guide-overlay").scrollTop = 0;
+(shareBtn.style.display === "none" ? $("#guide-close") : shareBtn).focus({ preventScroll: true });
+}
+function closeSendGuide() {
+$("#guide-overlay").classList.remove("open");
+}
+
+/* -> Promise<{ blob, filename, missing }> or null when nothing to save yet */
+function buildOrderZip() {
+if (!fields.orderNumber) {
+toast("受注番号を入力してください。未入力では入稿データを保存できません");
+var orderInput = $("#f-order-number");
+if (orderInput) {
+orderInput.scrollIntoView({ behavior: "smooth", block: "center"});
+setTimeout(function () { orderInput.focus({ preventScroll: true});}, 450);
+}
+return null;
+}
+var present = ALL_KEYS.filter(function (key) { return photoOf(key); });
+if (present.length === 0 && !fields.kanji) {
+toast("写真やお名前を入れてから保存してください");
+return null;
+}
+toast("入稿データを作成しています…");
+var size = printSize();
+var namePart = fields.kanji ? "_" + fields.kanji.replace(/[\s\/\\:*?"<>|]+/g, "") : "";
+var printName = "印刷用データ_" + canvasName() + namePart + "_F3_300dpi.png";
+return renderBlob(size[0], size[1], 300).then(function (printPng) {
+var photoEntries = present.map(function (key) {
+var photo = photoOf(key);
+return {
+key: key,
+label: labelOf(key),
+file: "photos/" + key + "." + photoExt(photo),
+name: photo.name || (key + "." + photoExt(photo)),
+zoom: photo.zoom, cx: photo.cx, cy: photo.cy, angle: photo.angle || 0,
+width: photo.img.naturalWidth, height: photo.img.naturalHeight
+};
+});
+var data = {
+format: "baby-canvas-order",
+version: 2,
+createdAt: new Date().toISOString(),
+mode: "memorial",
+print: {
+file: printName,
+width: size[0], height: size[1], dpi: 300,
+sizeMm: "220x273"
+},
+design: {
+number: designIndex(memDesign) + 1, id: memDesign,
+name: DESIGNS[designIndex(memDesign)].name,
+description: DESIGNS[designIndex(memDesign)].sub
+},
+canvas: "F3 220x273mm (portrait)",
+orderNumber: fields.orderNumber,
+fields: {
+orderNumber: fields.orderNumber,
+kanji: fields.kanji, romaji: fields.romaji, birthdate: fields.birthdate,
+height: fields.height, weight: fields.weight,
+height1y: fields.height1y, weight1y: fields.weight1y
+},
+photos: photoEntries
+};
+var orderText = copyText() + "\n\n【印刷用データ】\n" +
+"「" + printName + "」がそのまま印刷できる完成データです（F3 " +
+"220×273mm・縦向き" +
+"、300dpi、" + size[0] + "×" + size[1] + "px）。\n" +
+"修正が必要な場合は、このZIPを注文プレビュー画面の「販売者用：入稿データを開く」で読み込むと、配置や文字を直して書き出し直せます。\n";
+var files = [
+{ name: printName, blob: printPng },
+{ name: "入稿内容.txt", blob: new Blob([orderText], { type: "text/plain;charset=utf-8" }) },
+{ name: "data.json", blob: new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }) }
+];
+present.forEach(function (key, i) {
+files.push({ name: photoEntries[i].file, blob: photoOf(key).file });
+});
+return makeZip(files);
+}).then(function (zip) {
+return {
+blob: zip,
+filename: "入稿データ_" + canvasName() + namePart + ".zip",
+missing: missingCount()
+};
+});
+}
+
+function saveAndGuide(order) {
+lastOrderFile = { blob: order.blob, filename: order.filename };
+downloadBlob(order.blob, order.filename);
+showSendGuide(order.filename, order.missing);
+}
+
+function exportZip() {
+var job = buildOrderZip();
+if (!job) return;
+job.then(saveAndGuide)
+.catch(function () { toast("入稿データを作れませんでした"); });
+}
+
+function shareZip() {
+var job = buildOrderZip();
+if (!job) return;
+job.then(function (order) {
+lastOrderFile = { blob: order.blob, filename: order.filename };
+return shareOrderFile(order.blob, order.filename).then(function () {
+showSendGuide(order.filename, order.missing, false);
+}, function (err) {
+if (err && err.name === "AbortError") {
+showSendGuide(order.filename, order.missing, false);
+return;
+}
+/* sharing unavailable (or the tap's activation expired while building):
+fall back to saving the file, then guide + share from the guide */
+saveAndGuide(order);
+});
+}).catch(function () { toast("入稿データを作れませんでした"); });
+}
+
+function mimeForName(name) {
+var ext = (name.split(".").pop() || "").toLowerCase();
+if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
+if (ext === "png") return "image/png";
+if (ext === "webp") return "image/webp";
+if (ext === "gif") return "image/gif";
+if (ext === "json") return "application/json";
+if (ext === "txt") return "text/plain";
+return "application/octet-stream";
+}
+/* -> Promise<Map<name, Blob>> ; supports stored + deflate entries */
+function readZip(file) {
+return file.arrayBuffer().then(function (buf) {
+var view = new DataView(buf);
+var eocd = -1;
+for (var i = buf.byteLength - 22; i >= 0 && i >= buf.byteLength - 22 - 65536; i--) {
+if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+}
+if (eocd < 0) throw new Error("not a zip");
+var count = view.getUint16(eocd + 10, true);
+var pos = view.getUint32(eocd + 16, true);
+var decoder = new TextDecoder();
+var jobs = [];
+for (var n = 0; n < count; n++) {
+if (view.getUint32(pos, true) !== 0x02014b50) throw new Error("bad zip");
+var method = view.getUint16(pos + 10, true);
+var compSize = view.getUint32(pos + 20, true);
+var nameLen = view.getUint16(pos + 28, true);
+var extraLen = view.getUint16(pos + 30, true);
+var commentLen = view.getUint16(pos + 32, true);
+var localOffset = view.getUint32(pos + 42, true);
+var name = decoder.decode(new Uint8Array(buf, pos + 46, nameLen));
+var localNameLen = view.getUint16(localOffset + 26, true);
+var localExtraLen = view.getUint16(localOffset + 28, true);
+var dataStart = localOffset + 30 + localNameLen + localExtraLen;
+var comp = new Uint8Array(buf, dataStart, compSize);
+jobs.push({ name: name, method: method, comp: comp });
+pos += 46 + nameLen + extraLen + commentLen;
+}
+var map = new Map();
+return Promise.all(jobs.map(function (job) {
+var blobPromise;
+if (job.method === 0) {
+blobPromise = Promise.resolve(new Blob([job.comp], { type: mimeForName(job.name) }));
+} else if (job.method === 8 && typeof DecompressionStream !== "undefined") {
+var stream = new Blob([job.comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+blobPromise = new Response(stream).blob().then(function (b) {
+return new Blob([b], { type: mimeForName(job.name) });
+});
+} else {
+blobPromise = Promise.reject(new Error("unsupported zip entry"));
+}
+return blobPromise.then(function (blob) { map.set(job.name, blob); });
+})).then(function () { return map; });
+});
+}
+function loadPhotoBlob(blob) {
+return new Promise(function (resolve, reject) {
+var url = URL.createObjectURL(blob);
+var img = new Image();
+img.onload = function () { resolve({ url: url, img: img }); };
+img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("image load failed")); };
+img.src = url;
+});
+}
+function importZip(file) {
+if (!file) return;
+toast("入稿データを読み込んでいます…");
+readZip(file).then(function (map) {
+var dataName = null;
+map.forEach(function (_, name) {
+if (name === "data.json" || /\/data\.json$/.test(name)) dataName = name;
+});
+if (!dataName) throw new Error("data.json missing");
+var prefix = dataName.slice(0, dataName.length - "data.json".length);
+return map.get(dataName).text().then(function (text) {
+var data = JSON.parse(text);
+if (!data || data.format !== "baby-canvas-order" || (data.mode && data.mode !== "memorial")) throw new Error("unknown format");
+var entries = (data.photos || []).filter(function (entry) {
+return ALL_KEYS.indexOf(entry.key) >= 0 && map.has(prefix + entry.file);
+});
+return Promise.all(entries.map(function (entry) {
+var blob = map.get(prefix + entry.file);
+return loadPhotoBlob(blob).then(function (loaded) {
+return { entry: entry, blob: blob, url: loaded.url, img: loaded.img };
+});
+})).then(function (loadedPhotos) {
+ALL_KEYS.forEach(function (key) {
+var old = photoOf(key);
+if (old) URL.revokeObjectURL(old.url);
+setPhoto(key, null);
+});
+loadedPhotos.forEach(function (loaded) {
+setPhoto(loaded.entry.key, {
+url: loaded.url, img: loaded.img, name: loaded.entry.name,
+file: loaded.blob,
+zoom: loaded.entry.zoom || 1, cx: loaded.entry.cx || 0, cy: loaded.entry.cy || 0, angle: loaded.entry.angle || 0
+});
+});
+Object.keys(fields).forEach(function (key) {
+fields[key] = (data.fields && data.fields[key]) || "";
+$$('[data-field="' + key + '"]').forEach(function (input) {
+input.value = fields[key];
+});
+});
+if (data.design && data.design.id) setDesign(data.design.id, true);
+ALL_KEYS.forEach(refreshPhotoUI);
+updatePreview();
+updateStatus();
+requestAnimationFrame(applyAllTransforms);
+$("#preview-section").scrollIntoView({ behavior: "smooth", block: "start" });
+toast("入稿データを読み込みました。位置や文字を修正できます");
+});
+});
+}).catch(function () {
+toast("このファイルは読み込めませんでした。入稿データ（ZIP）を選んでください");
+});
+}
+var zipInput = $("#zip-input");
+zipInput.addEventListener("change", function () {
+if (zipInput.files && zipInput.files[0]) importZip(zipInput.files[0]);
+zipInput.value = "";
+});
+var sellerBox = $("#seller-box");
+["dragenter", "dragover"].forEach(function (ev) {
+sellerBox.addEventListener(ev, function (e) { e.preventDefault(); });
+});
+sellerBox.addEventListener("drop", function (e) {
+e.preventDefault();
+var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+if (f) importZip(f);
+});
+
+/* ---------- sample ---------- */
+function fillSample() {
+var sample = {
+kanji: "高橋 陽葵", romaji: "Himari", birthdate: "2026-04-12",
+height: "49.5", weight: "3120", height1y: "74.8", weight1y: "9200"
+};
+Object.keys(sample).forEach(function (key) {
+fields[key] = sample[key];
+$$('[data-field="' + key + '"]').forEach(function (input) { input.value = sample[key];});
+});
+updatePreview();
+updateStatus();
+toast("サンプル文字を入れました");
+$("#preview-section").scrollIntoView({ behavior: "smooth", block: "start"});
+}
+
+/* ---------- send guide ---------- */
+$("#guide-close").addEventListener("click", closeSendGuide);
+$("#guide-overlay").addEventListener("click", function (e) {
+if (e.target === this) closeSendGuide();
+});
+document.addEventListener("keydown", function (e) {
+if (e.key === "Escape" && $("#guide-overlay").classList.contains("open")) closeSendGuide();
+});
+$("#guide-share").addEventListener("click", function () {
+if (!lastOrderFile) return;
+shareOrderFile(lastOrderFile.blob, lastOrderFile.filename).then(function () {
+toast("共有画面でメールを選んで送ってください");
+}, function (err) {
+if (err && err.name === "AbortError") return;
+toast("共有が使えませんでした。保存したファイルをメールに添付して送ってください");
+});
+});
+
+/* ---------- actions ---------- */
+document.addEventListener("click", function (e) {
+var btn = e.target.closest("[data-action]");
+if (!btn) return;
+var action = btn.getAttribute("data-action");
+if (action === "copy") doCopy();
+else if (action === "download") doDownload();
+else if (action === "export-zip") exportZip();
+else if (action === "share-zip") shareZip();
+else if (action === "import-zip") zipInput.click();
+else if (action === "print-png") doPrintPng();
+else if (action === "sample") fillSample();
+else if (action === "to-preview") {
+$("#preview-section").scrollIntoView({ behavior: "smooth", block: "start"});
+}
+});
+
+window.addEventListener("resize", function () {
+if (editorKey) fitEditorFrame();
+applyAllTransforms();
+});
+
+updatePreview();
+updateStatus();
+if (document.fonts && document.fonts.ready) {
+document.fonts.ready.then(function () { updatePreview(); }, function () {});
+}
+})();
+</script>
+</body>
+</html>
