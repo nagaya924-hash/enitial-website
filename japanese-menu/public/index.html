@@ -1388,6 +1388,9 @@ html[lang="en"] .co-acc .acc-head .sub{font-size:12.5px;letter-spacing:.3em}
   html[lang="en"] .biz-acc .acc-head .ttl{font-size:22px;letter-spacing:.03em}
   .biz-acc .acc-panel .work{padding-top:10px}
 }
+/* 会社概要もアコーディオン（会社概要・社名の由来・企業理念） */
+.company-section .co-acc{margin-top:0}
+.co-acc .company-card{padding:0;max-width:none}
 @media print{
   .acc-panel,.acc-panel[hidden]{display:grid;grid-template-rows:1fr;visibility:visible}
   .acc-icon{display:none}
@@ -1603,23 +1606,36 @@ html[lang="en"] .co-acc .acc-head .sub{font-size:12.5px;letter-spacing:.3em}
     </div>
   </section>
 
-  <!-- 会社概要（常時表示）＋社名の由来・企業理念（アコーディオン） -->
-  <section class="wrap company-section" id="company">
+  <!-- 会社概要・社名の由来・企業理念（アコーディオン：見出しを押すと開く） -->
+  <section class="wrap company-section">
     <p class="label reveal">Company <span class="jp">会社概要</span></p>
-    <div class="company-card reveal">
-      <table>
-        <tr><th data-i18n="coNameTh">会社名</th><td data-i18n="coNameTd">株式会社エニシャル</td></tr>
-        <tr><th data-i18n="coFoundedTh">設立</th><td data-i18n="coFoundedTd">2024年9月</td></tr>
-        <tr><th data-i18n="coRepTh">代表者</th><td data-i18n="coRepTd">廣瀬 陽介</td></tr>
-        <tr><th data-i18n="coHeadTh">本店所在地</th><td data-i18n="coHeadTd">岐阜県揖斐郡揖斐川町日坂1178</td></tr>
-        <tr><th data-i18n="coOfficeTh">オフィス所在地</th><td data-i18n="coOfficeTd">岐阜県本巣郡北方町高屋条里3-37</td></tr>
-        <tr><th data-i18n="coBizTh">事業内容</th><td data-i18n="coBizTd">物販、デザイン、経営コンサルティング、オリジナルギフトの企画・制作</td></tr>
-        <tr><th data-i18n="coCertTh">認定経営革新等支援機関</th><td data-i18n="coCertTd">ID：110121000212（第101号）</td></tr>
-        <tr><th data-i18n="coEmailTh">メールアドレス</th><td><a href="mailto:info@enitial.jp">info@enitial.jp</a></td></tr>
-      </table>
-    </div>
 
     <div class="accordion co-acc reveal">
+      <div class="acc-item" id="company">
+        <h3 class="acc-head-wrap">
+          <button class="acc-head" type="button" aria-expanded="false" aria-controls="panel-company" id="head-company">
+            <span class="ttl" data-i18n="companyTtl">会社概要</span>
+            <span class="sub" data-i18n="companySub">PROFILE</span>
+            <span class="acc-icon" aria-hidden="true"></span>
+          </button>
+        </h3>
+        <div class="acc-panel" id="panel-company" role="region" aria-labelledby="head-company" hidden>
+          <div class="acc-panel-inner">
+            <div class="company-card reveal">
+              <table>
+                <tr><th data-i18n="coNameTh">会社名</th><td data-i18n="coNameTd">株式会社エニシャル</td></tr>
+                <tr><th data-i18n="coFoundedTh">設立</th><td data-i18n="coFoundedTd">2024年9月</td></tr>
+                <tr><th data-i18n="coRepTh">代表者</th><td data-i18n="coRepTd">廣瀬 陽介</td></tr>
+                <tr><th data-i18n="coHeadTh">本店所在地</th><td data-i18n="coHeadTd">岐阜県揖斐郡揖斐川町日坂1178</td></tr>
+                <tr><th data-i18n="coOfficeTh">オフィス所在地</th><td data-i18n="coOfficeTd">岐阜県本巣郡北方町高屋条里3-37</td></tr>
+                <tr><th data-i18n="coBizTh">事業内容</th><td data-i18n="coBizTd">物販、デザイン、経営コンサルティング、オリジナルギフトの企画・制作</td></tr>
+                <tr><th data-i18n="coCertTh">認定経営革新等支援機関</th><td data-i18n="coCertTd">ID：110121000212（第101号）</td></tr>
+                <tr><th data-i18n="coEmailTh">メールアドレス</th><td><a href="mailto:info@enitial.jp">info@enitial.jp</a></td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="acc-item" id="origin">
         <h3 class="acc-head-wrap">
           <button class="acc-head" type="button" aria-expanded="false" aria-controls="panel-origin" id="head-origin">
@@ -1844,8 +1860,8 @@ if (finePointer && !reducedMotion) {
   });
 }
 
-/* ---------- アコーディオン（事業内容・社名の由来・企業理念。初期は閉じる） ---------- */
-var ACC_KEYS = ['commerce','design','support','order','origin','philosophy'];
+/* ---------- アコーディオン（事業内容・会社概要・社名の由来・企業理念。初期は閉じる） ---------- */
+var ACC_KEYS = ['commerce','design','support','order','company','origin','philosophy'];
 function updateTitle(){
   var lang = (typeof currentLang !== 'undefined' && currentLang === 'en') ? 'en' : 'ja';
   document.title = (lang === 'en' ? EN_TITLE : JA_TITLE);
@@ -1889,7 +1905,7 @@ document.querySelectorAll('.acc-head').forEach(function(head){
 });
 
 /* ---------- ページ内リンク（事業は該当アコーディオンを開いてスクロール） ---------- */
-var SCROLL_KEYS = ['top','business','company','contact'];
+var SCROLL_KEYS = ['top','business','contact'];
 function scrollToEl(el, instant){
   if (!el) return;
   if (instant) {
@@ -2043,6 +2059,7 @@ var EN_TEXT = {
   coBizTh: "Business", coBizTd: "Commerce, design, management consulting, and planning &amp; production of original gifts",
   coCertTh: "Certification", coCertTd: "Certified Management Innovation Support Organization (認定経営革新等支援機関)<span class='co-cert-id'>ID: 110121000212 (No. 101)</span>",
   coEmailTh: "Email",
+  companyTtl: "Company Profile", companySub: "会社概要",
   originTtl: "Origin", originSub: "社名の由来",
   originP: "Enitial is a coined name combining “EN” (縁, connection) and “POTENTIAL.” We value encounters with people and companies, and put into our name the hope of nurturing together the new possibilities born from them.",
   philosophyTtl: "Philosophy", philosophySub: "企業理念",
