@@ -16,6 +16,14 @@ const nextConfig = {
           source: '/',
           destination: '/index.html',
         },
+        {
+          source: '/works',
+          destination: '/works/enisiyaru-zhi-zuo-shi-li.html',
+        },
+        {
+          source: '/works/',
+          destination: '/works/enisiyaru-zhi-zuo-shi-li.html',
+        },
       ],
     }
   },
