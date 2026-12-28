@@ -157,6 +157,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
   font-family: "EB Garamond", "Shippori Mincho B1", serif; font-weight: 500;
   font-size: 2cqw;
 }
+.nt-message {
+  top: 77.5%;
+  font-family: "Shippori Mincho B1", serif; font-weight: 500;
+  font-size: 1.9cqw; color: #6b6257;
+}
 .photo-frame {
   position: absolute; left: 45.5%; top: 21.5%; width: 43.5%; height: 59%;
   overflow: hidden; background: #f1ede6; cursor: pointer; border: 0; padding: 0; display: block;
@@ -272,6 +277,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
   display: flex; align-items: center; flex-wrap: wrap; gap: 3px 7px;
   font-size: 13px; font-weight: 900; color: #6b5d4c; margin-bottom: 6px;
 }
+.opt { font-size: 10px; font-weight: 900; color: #7a7268; background: #f1ede6; border-radius: 999px; padding: 2px 7px; white-space: nowrap; flex: none; }
 .req { font-size: 10px; font-weight: 900; color: #b07a63; background: #f7e8df; border-radius: 999px; padding: 2px 7px; white-space: nowrap; flex: none; }
 .field input, .field textarea {
   width: 100%; min-height: 48px; border: 1.5px solid #e0d2ba; border-radius: 12px;
@@ -477,7 +483,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
           <div class="nt-romaji is-placeholder" id="pv-romaji">Name</div>
           <div class="nt-datetime is-placeholder" id="pv-datetime">----.--.--　--:--</div>
           <div class="nt-body is-placeholder" id="pv-body">--.- cm　/　---- g</div>
-          <div class="nt-parents is-placeholder" id="pv-parents">ご両親のお名前</div>
+          <div class="nt-parents" id="pv-parents" style="display:none"></div>
+          <div class="nt-message" id="pv-message" style="display:none"></div>
         </div>
         <button type="button" class="photo-frame" id="photo-frame" aria-label="お写真を選ぶ">
           <img alt="お写真のプレビュー">
@@ -596,10 +603,16 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
           <input id="f-weight" data-field="weight" type="number" inputmode="numeric" step="1" min="0" placeholder="例）3590">
         </div>
         <div class="field full name-field">
-          <label for="f-parents">ご両親のお名前<span class="req">必須</span><span class="char-count" id="count-parents"></span></label>
+          <label for="f-parents">ご両親のお名前（ローマ字）<span class="opt">任意</span><span class="char-count" id="count-parents"></span></label>
           <input id="f-parents" data-field="parents" type="text" maxlength="40" placeholder="例）ASAMI &amp; SHINPEI" autocomplete="off">
           <p class="char-note" id="note-parents"></p>
-          <p class="field-note">入力したとおりの表記で印刷されます。ローマ字の場合は大文字・小文字もそのまま入ります。</p>
+          <p class="field-note">入力したとおりの表記で印刷されます。ローマ字の場合は大文字・小文字もそのまま入ります。未入力の場合は表示されません。</p>
+        </div>
+        <div class="field full name-field">
+          <label for="f-message">一言メッセージ<span class="opt">任意</span><span class="char-count" id="count-message"></span></label>
+          <input id="f-message" data-field="message" type="text" maxlength="20" placeholder="例）生まれてきてくれてありがとう" autocomplete="off">
+          <p class="char-note" id="note-message"></p>
+          <p class="field-note">20文字以内。ご両親のお名前の下に入ります。未入力の場合は表示されません。</p>
         </div>
       </div>
       <div class="sample-row">
@@ -685,7 +698,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 var photo = null; // { url, img, name, file, zoom, cx, cy, angle }
 var fields = {
   orderNumber: "", kanji: "", romaji: "", birthdate: "", birthtime: "",
-  height: "", weight: "", parents: ""
+  height: "", weight: "", parents: "", message: ""
 };
 var editorOpen = false;
 var suppressClickUntil = 0;
@@ -1131,6 +1144,17 @@ function romajiSpec() {
   var ls = n <= 8 ? 0.28 : n <= 12 ? 0.2 : 0.14;
   return { text: text, ls: ls, size: fitSize(text, 3.9, 40, ls, 500, FONT_SERIF) };
 }
+function layoutPos() {
+  var n = (fields.parents ? 1 : 0) + (fields.message ? 1 : 0);
+  var shift = n === 2 ? 0 : n === 1 ? 2.5 : 5;
+  return { label: 27.5 + shift, kanji: 38.5 + shift, romaji: 47.5 + shift,
+    datetime: 57.5 + shift, body: 63.5 + shift,
+    parents: 71.5 + shift, message: fields.parents ? 77.5 : 71.5 + shift };
+}
+function messageSpec() {
+  var text = fields.message || "";
+  return { text: text, ls: 0.04, size: fitSize(text, 1.9, 40, 0.04, 500, FONT_MINCHO) };
+}
 function parentsSpec() {
   var text = fields.parents || "ご両親のお名前";
   var n = charCount(text);
@@ -1141,7 +1165,7 @@ function lineSpec(text, base) {
   return { text: text, ls: 0.06, size: fitSize(text, base, 40, 0.06, 500, FONT_SERIF) };
 }
 
-var LIMITS = { kanji: 4, romaji: 12, parents: 20 };
+var LIMITS = { kanji: 4, romaji: 12, parents: 20, message: 20 };
 function setGuide(countId, noteId, inputId, count, max, note, overNote) {
   var counter = document.getElementById(countId);
   var noteEl = document.getElementById(noteId);
@@ -1170,9 +1194,12 @@ function updateCharGuides() {
     charCount(fields.parents), LIMITS.parents,
     "字間を空けて1行に" + LIMITS.parents + "文字まで入ります。",
     LIMITS.parents + "文字を超えると、字間を詰めて文字も小さくなります。");
+  setGuide("count-message", "note-message", "f-message",
+    charCount(fields.message), LIMITS.message,
+    "20文字まで入ります。", "20文字を超えています。");
   $("#char-limits").innerHTML = "<strong>文字の目安</strong>　" +
     "名前（漢字）1行に" + LIMITS.kanji + "文字まで／ローマ字" + LIMITS.romaji +
-    "文字まで／ご両親のお名前" + LIMITS.parents + "文字まで。" +
+    "文字まで／ご両親のお名前" + LIMITS.parents + "文字まで／一言メッセージ" + LIMITS.message + "文字まで。" +
     "超えた分は、枠からはみ出さないよう文字が自動で小さくなります。";
 }
 
@@ -1196,8 +1223,17 @@ function updatePreview() {
   btEl.textContent = bt;
   btEl.classList.toggle("is-placeholder", !(fields.height !== "" && fields.weight !== ""));
   applyFit("pv-body", lineSpec(bt, 2.55));
-  setPreviewText("pv-parents", fields.parents, "ご両親のお名前");
-  applyFit("pv-parents", parentsSpec());
+  var pos = layoutPos();
+  [["pv-kanji",pos.kanji],["pv-romaji",pos.romaji],["pv-datetime",pos.datetime],["pv-body",pos.body],["pv-parents",pos.parents],["pv-message",pos.message]].forEach(function(a){
+    document.getElementById(a[0]).style.top = a[1] + "%";
+  });
+  document.querySelector(".nt-label").style.top = pos.label + "%";
+  var pvP = document.getElementById("pv-parents");
+  pvP.textContent = fields.parents; pvP.style.display = fields.parents ? "" : "none";
+  if (fields.parents) applyFit("pv-parents", parentsSpec());
+  var pvM = document.getElementById("pv-message");
+  pvM.textContent = fields.message; pvM.style.display = fields.message ? "" : "none";
+  if (fields.message) applyFit("pv-message", messageSpec());
   updateCharGuides();
 }
 
@@ -1220,8 +1256,7 @@ function requirements() {
     { label: "生年月日", done: !!fields.birthdate, target: "#f-birthdate" },
     { label: "出生時刻", done: !!fields.birthtime, target: "#f-birthtime" },
     { label: "出生時の身長", done: fields.height !== "", target: "#f-height" },
-    { label: "出生時の体重", done: fields.weight !== "", target: "#f-weight" },
-    { label: "ご両親のお名前", done: !!fields.parents, target: "#f-parents" }
+    { label: "出生時の体重", done: fields.weight !== "", target: "#f-weight" }
   ];
 }
 function missingCount() {
@@ -1265,7 +1300,8 @@ function copyText() {
   lines.push("出生時刻：" + (fields.birthtime || "未入力"));
   lines.push("出生時の身長：" + (fields.height !== "" ? fields.height + "cm" : "未入力"));
   lines.push("出生時の体重：" + (fields.weight !== "" ? fmtWeight(fields.weight) + "g" : "未入力"));
-  lines.push("ご両親のお名前：" + (fields.parents || "未入力"));
+  lines.push("ご両親のお名前：" + (fields.parents || "なし（表示しない）"));
+  lines.push("一言メッセージ：" + (fields.message || "なし（表示しない）"));
   lines.push("お写真：" + (photo ? "選択済み" : "未選択") +
     (photo && photo.angle ? "（傾き " + photo.angle + "度）" : ""));
   return lines.join("\n");
@@ -1345,39 +1381,48 @@ function drawNaming(ctx) {
   drawPhotoCover(ctx, 45.5 * u, 21.5 * v, 43.5 * u, 59 * v);
 
   var cx = 22.5 * u;
+  var pos = layoutPos();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
   ctx.fillStyle = "#7a7268";
   ctx.font = "600 " + 2.2 * u + "px 'Shippori Mincho B1', serif";
-  drawSpacedText(ctx, "命名", cx, 27.5 * v, 2.2 * u * 0.35);
+  drawSpacedText(ctx, "命名", cx, pos.label * v, 2.2 * u * 0.35);
 
   var ks = kanjiSpec();
   ctx.fillStyle = fields.kanji ? ink : placeholderInk;
   ctx.font = "600 " + ks.size * u + "px 'Shippori Mincho B1', serif";
-  drawSpacedText(ctx, ks.text, cx, 38.5 * v, ks.size * u * ks.ls);
+  drawSpacedText(ctx, ks.text, cx, pos.kanji * v, ks.size * u * ks.ls);
 
   var rs = romajiSpec();
   ctx.fillStyle = fields.romaji ? ink : placeholderInk;
   ctx.font = "500 " + rs.size * u + "px 'EB Garamond', 'Shippori Mincho B1', serif";
-  drawSpacedText(ctx, rs.text, cx, 47.5 * v, rs.size * u * rs.ls);
+  drawSpacedText(ctx, rs.text, cx, pos.romaji * v, rs.size * u * rs.ls);
 
   var dt = datetimeText();
   var ds = lineSpec(dt, 2.55);
   ctx.fillStyle = (fields.birthdate && fields.birthtime) ? ink : placeholderInk;
   ctx.font = "500 " + ds.size * u + "px 'EB Garamond', 'Shippori Mincho B1', serif";
-  drawSpacedText(ctx, dt, cx, 57.5 * v, ds.size * u * ds.ls);
+  drawSpacedText(ctx, dt, cx, pos.datetime * v, ds.size * u * ds.ls);
 
   var bt = bodyText();
   var bs = lineSpec(bt, 2.55);
   ctx.fillStyle = (fields.height !== "" && fields.weight !== "") ? ink : placeholderInk;
   ctx.font = "500 " + bs.size * u + "px 'EB Garamond', 'Shippori Mincho B1', serif";
-  drawSpacedText(ctx, bt, cx, 63.5 * v, bs.size * u * bs.ls);
+  drawSpacedText(ctx, bt, cx, pos.body * v, bs.size * u * bs.ls);
 
-  var ps = parentsSpec();
-  ctx.fillStyle = fields.parents ? ink : placeholderInk;
-  ctx.font = "500 " + ps.size * u + "px 'EB Garamond', 'Shippori Mincho B1', serif";
-  drawSpacedText(ctx, ps.text, cx, 71.5 * v, ps.size * u * ps.ls);
+  if (fields.parents) {
+    var ps = parentsSpec();
+    ctx.fillStyle = ink;
+    ctx.font = "500 " + ps.size * u + "px 'EB Garamond', 'Shippori Mincho B1', serif";
+    drawSpacedText(ctx, ps.text, cx, pos.parents * v, ps.size * u * ps.ls);
+  }
+  if (fields.message) {
+    var ms = messageSpec();
+    ctx.fillStyle = "#6b6257";
+    ctx.font = "500 " + ms.size * u + "px 'Shippori Mincho B1', serif";
+    drawSpacedText(ctx, ms.text, cx, pos.message * v, ms.size * u * ms.ls);
+  }
 }
 
 /* Insert a pHYs chunk so print software opens the PNG at its real
@@ -1638,7 +1683,7 @@ function buildOrderZip() {
         kanji: fields.kanji, romaji: fields.romaji,
         birthdate: fields.birthdate, birthtime: fields.birthtime,
         height: fields.height, weight: fields.weight,
-        parents: fields.parents
+        parents: fields.parents, message: fields.message
       },
       photos: photoEntry ? [photoEntry] : []
     };
@@ -1819,7 +1864,7 @@ sellerBox.addEventListener("drop", function (e) {
 function fillSample() {
   var sample = {
     kanji: "冬織", romaji: "Touri", birthdate: "2026-01-01", birthtime: "00:41",
-    height: "51.5", weight: "3590", parents: "ASAMI & SHINPEI"
+    height: "51.5", weight: "3590", parents: "ASAMI & SHINPEI", message: "生まれてきてくれてありがとう"
   };
   Object.keys(sample).forEach(function (key) {
     fields[key] = sample[key];
