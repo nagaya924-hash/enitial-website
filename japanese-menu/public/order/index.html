@@ -138,12 +138,11 @@ gap: 1.4cqw; color: #8b93ad; text-align: center; padding: 8px;
 .empty-mark svg { width: 7cqw; height: 7cqw; min-width: 26px; min-height: 26px; opacity:.8;}
 .empty-mark span { font-size: 2.5cqw; font-weight: 700; letter-spacing:.06em;}
 
-/* memorial canvas: blue-gray (star) design only, F3 portrait, 12mm safe margin.
-   Proportions follow the samples: main photo + title block about 29% of
-   the height, growth strip about 9%, monthly grid below with wide row
-   gaps so each cell stays landscape (about 1.47 : 1). */
+/* Memorial frames use one shared mm table (PDF frames, assumed centred
+   on F3: canvas x = PDF x + 5mm). Screen, editor, PNG and data.json
+   all derive from FRAME_MM in the script. */
 .memorial-canvas {
-display: flex; flex-direction: column; padding: 5.45%; gap: 1.1cqw;
+display: block; padding: 0;
 aspect-ratio: 220 / 273; max-width: 600px; margin-inline: auto;
 --mem-bg: #fdfcf9; --mem-ink: #3f3a36; --mem-accent: #7d99a8;
 --mem-soft: #dbe5ea; --mem-badge-ink: #4e6b7a;
@@ -151,30 +150,33 @@ aspect-ratio: 220 / 273; max-width: 600px; margin-inline: auto;
 --mem-radius: 4px;
 background: var(--mem-bg); color: var(--mem-ink);
 }
-.memorial-canvas .safe-guide { left: 5.45%; right: 5.45%; top: 4.4%; bottom: 4.4%;}
+.memorial-canvas .safe-guide { left: 5.45%; right: 5.45%; top: 4.4%; bottom: 4.4%; pointer-events:none;}
+.memorial-canvas .safe-guide { display:none; }
 .mem-decor { position: absolute; inset: 0; pointer-events: none; z-index: 1; display: none;}
 .mem-decor svg { position: absolute; overflow: visible;}
 .memorial-canvas[data-design="bluegray"] .decor-bluegray { display: block;}
-.mem-top { display: flex; gap: 3.2cqw; height: 36cqw; flex: none; position: relative; z-index: 2;}
-.mem-main-photo { width: 46%; flex: none; height: 100%;}
+.mem-top { position: static; }
+.mem-main-photo { position:absolute; z-index:2; }
 .memorial-canvas .photo-frame { background: var(--mem-empty-bg); border-radius: var(--mem-radius);}
 .memorial-canvas .photo-frame .empty-mark { color: var(--mem-empty-ink);}
 .mem-info {
-flex: 1; min-width: 0; display: flex; flex-direction: column;
-align-items: center; justify-content: center; text-align: center; gap: .2cqw;
+position:absolute; z-index:2; left:52.5%; top:4.8%; width:39.5%; height:33.2%;
+min-width: 0; display: flex; flex-direction: column;
+align-items: center; justify-content: flex-start; text-align: center; gap: .2cqw;
 }
-.mem-birthday-ja {
+.mem-birthday-ja { display:none;
 font-family: "Shippori Mincho B1", serif; font-weight: 700;
 font-size: 2.15cqw; letter-spacing: .34em; text-indent: .34em; line-height: 1.2; color: var(--mem-accent); flex: none;
 }
 .mem-title-main {
 font-family: "EB Garamond", serif; font-style: italic; font-weight: 600;
-font-size: 7.8cqw; line-height: .95; color: var(--mem-ink); white-space: nowrap; flex: none;
+font-size: 10.6cqw; line-height: .92; color: var(--mem-ink); white-space: nowrap; flex: none;
+width:100%; max-width:100%; overflow:hidden; text-align:center;
 }
-.mem-title-main .t-1st { display: block; color: var(--mem-accent); font-size: 1.15em; line-height: .95;}
-.mem-title-main .t-birthday { display: block;}
+.mem-title-main .t-1st { display: block; color: var(--mem-accent); font-size: 1.32em; line-height: .95;}
+.mem-title-main .t-birthday { display:block; max-width:100%; font-size:.84em; letter-spacing:-.025em; transform:scaleX(.94); transform-origin:center;}
 .mem-growth-record {
-margin-top: .4cqw; flex: none;
+margin-top: 1.4cqw; flex: none;
 display: flex; align-items: center; gap: 1.6cqw;
 font-family: "EB Garamond", "Shippori Mincho B1", serif; font-weight: 600;
 font-size: 2.1cqw; line-height: 1.2; letter-spacing: .42em; text-indent: .42em; color: #8d857b; white-space: nowrap;
@@ -185,69 +187,74 @@ content: ""; width: 4.2cqw; height: 1px; background: var(--mem-accent); opacity:
 .mem-kanji {
 font-family: "Shippori Mincho B1", serif; font-weight: 600;
 font-size: 4.7cqw; letter-spacing: .22em; text-indent: .22em;
-height: 5cqw; line-height: 5cqw; margin-top: .3cqw; flex: none; color: var(--mem-ink); white-space: nowrap;
+height: 5cqw; line-height: 5cqw; margin-top: 1.1cqw; flex: none; color: var(--mem-ink); white-space: nowrap;
 }
 .mem-romaji {
 font-family: "EB Garamond", serif; font-weight: 600; text-transform: uppercase;
 font-size: 2.95cqw; letter-spacing: .44em; text-indent: .44em;
-height: 3.4cqw; line-height: 3.4cqw; flex: none; color: var(--mem-accent); white-space: nowrap;
+height: 3.4cqw; line-height: 3.4cqw; margin-top: .7cqw; flex: none; color: var(--mem-accent); white-space: nowrap;
 }
 .mem-birthdate {
 font-family: "EB Garamond", "Shippori Mincho B1", serif; font-weight: 500;
 font-size: 3.3cqw; letter-spacing: .08em; color: var(--mem-ink);
-height: 3.5cqw; line-height: 3.5cqw; margin-top: .2cqw; flex: none; white-space: nowrap;
+height: 3.5cqw; line-height: 3.5cqw; margin-top: .9cqw; flex: none; white-space: nowrap;
 }
 .mem-birthdate small { font-size: .78em; margin-right: .8cqw; color: #8d857b;}
 .mem-growth {
-flex: none; display: grid; grid-template-columns: 21% 1fr 1fr; align-items: center;
-border-top: 1px solid #ddd5c8; border-bottom: 1px solid #ddd5c8;
-padding: .8cqw 0; position: relative; z-index: 2;
+position:absolute; z-index:2; left:10.73%; width:78.99%; top:40.55%; height:10.99%;
+display: grid; grid-template-columns: 21% 1fr 1fr; align-items: center;
+padding: .8cqw 0;
 }
 .mem-growth-msg {
 font-family: "Shippori Mincho B1", serif; font-weight: 600; text-align: center;
-font-size: 2.35cqw; line-height: 1.35; color: var(--mem-ink);
+font-size: 2.9cqw; line-height: 1.45; color: var(--mem-ink);
 }
 .mem-growth-col { text-align: center; border-left: 1px solid #ddd5c8; padding: 0 1cqw;}
 .mem-growth-label {
 font-family: "Shippori Mincho B1", serif; font-weight: 700;
-font-size: 2.2cqw; letter-spacing: .14em; color: var(--mem-ink); line-height: 1.2;
+font-size: 3.1cqw; letter-spacing: .14em; color: var(--mem-ink); line-height: 1.2;
 }
-.mem-growth-label small {
+.mem-growth-label small { display:none;
 font-family: "EB Garamond", serif; font-weight: 600; font-size: .82em;
 letter-spacing: .18em; color: var(--mem-accent); margin-left: .7cqw;
 }
 .mem-growth-values {
 font-family: "EB Garamond", "Shippori Mincho B1", serif; font-weight: 600;
-font-size: 2.35cqw; letter-spacing: 0; color: var(--mem-ink); white-space: nowrap; line-height: 1.25;
+font-size: 2.65cqw; letter-spacing: 0; color: var(--mem-ink); white-space: nowrap; line-height: 1.25;
 }
 .mem-growth-values small { font-size: .68em; color: #8d857b;}
 .mem-diff {
 display: inline-block; background: var(--mem-soft); color: var(--mem-badge-ink);
 font-family: "EB Garamond", serif; font-weight: 600;
-font-size: 2.7cqw; line-height: 1.2; padding: .08cqw 2.8cqw; border-radius: 999px; margin-top: .3cqw; white-space: nowrap;
+font-size: 2.9cqw; line-height: 1.2; min-width: 24cqw; padding: .75cqw 2.8cqw; border-radius: 999px; margin-top: .3cqw; white-space: nowrap;
 }
 .mem-monthly-head {
-flex: none; display: flex; align-items: center; gap: 1.8cqw; position: relative; z-index: 2;
+position:absolute; z-index:2; left:10.73%; width:78.99%; top:52.2%; display: flex; align-items: center; gap: 1.8cqw;
 font-family: "EB Garamond", serif; font-weight: 600;
 font-size: 2.3cqw; line-height: 1.2; letter-spacing: .44em; text-indent: .44em; color: #8d857b; white-space: nowrap;
 }
 .mem-monthly-head::before, .mem-monthly-head::after {
 content: ""; flex: 1; height: 1px; background: #ddd5c8;
 }
-.mem-grid {
-flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr);
-gap: 4.2cqw 1.6cqw; min-height: 0; position: relative; z-index: 2;
-}
-.mem-cell-wrap { display: flex; flex-direction: column; min-height: 0;}
-.mem-cell { flex: 1; min-height: 0;}
+.mem-grid { position: static; }
+.mem-cell-wrap { position: static; }
+.mem-cell { position:absolute; z-index:2; }
 .mem-cell .empty-mark svg { width: 3.6cqw; height: 3.6cqw; min-width: 16px; min-height: 16px;}
 .mem-cell .empty-mark span { font-size: 2.4cqw;}
 .month-label {
-flex: none; text-align: center; padding-top: .35cqw;
+position:absolute; z-index:2; text-align: center; padding-top: .85cqw;
+display:flex; align-items:center; gap:1.2cqw;
 font-family: "Shippori Mincho B1", serif; font-size: 2.15cqw; font-weight: 600;
 letter-spacing: .08em; color: var(--mem-ink); line-height: 1.2;
 }
 
+.month-label::before,.month-label::after{content:"";flex:1;height:1px;background:#c8d2d8;}
+.photo-warning { display:none; margin-top:6px; font-size:11.5px; line-height:1.5; color:#9a5b13; background:#fff4df; border:1px solid #ecd3a3; border-radius:8px; padding:6px 8px; }
+.photo-warning.show { display:block; }
+.missing-chip.warn { border-style:solid; border-color:#d9a94f; background:#fff4df; color:#7a4b0d; }
+.sample-banner { display:none; margin:0 0 12px; padding:10px 12px; border:1px solid #b8c7cf; background:#eef4f6; border-radius:10px; font-size:13px; line-height:1.6; }
+.sample-banner.show { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.capacity-note{margin:10px 0 0;padding:9px 11px;border:1px solid #ddd2bd;background:#fffaf0;border-radius:10px;font-size:12.5px;line-height:1.6;color:#6b5d4c}.capacity-note strong{color:#4f4438}
 /* ---------- status / actions ---------- */
 .status { margin-top: 16px;}
 .status-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;}
@@ -265,7 +272,7 @@ display: none; align-items: center; gap: 8px; background: #edf2ea; color: #55684
 border: 1px solid #cdd9c8; border-radius: 12px; padding: 11px 14px; font-size: 13.5px; font-weight: 700;
 }
 .status.done .complete-msg { display: flex;}
-.status.done .missing-list { display: none;}
+.status.done .missing-list { display:flex; margin-top:8px;} .status.done .missing-list:empty{display:none;}
 
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px;}
 .btn {
@@ -577,6 +584,7 @@ html { scroll-behavior: auto;}
 .autosave-note{font-size:12px;line-height:1.75;color:#93826d;margin-top:10px}
 .text-btn{border:0;background:transparent;color:#a34d35;font-weight:900;text-decoration:underline;text-underline-offset:3px;padding:4px}
 @media(max-width:520px){.resume-actions{grid-template-columns:1fr}.email-box button{margin-left:0}}
+.sending-locked{cursor:progress}.sending-locked input,.sending-locked textarea,.sending-locked button{opacity:.72}
 </style>
 </head>
 <body>
@@ -633,6 +641,7 @@ html { scroll-behavior: auto;}
 <span class="tap-note">写真は枠いっぱいに表示されます。ドラッグ／ピンチで位置を調整できます</span>
 </div>
 
+<div class="sample-banner" id="sample-banner"><span>サンプル表示中です。入力内容は変わっていません。送信・保存はできません。</span><button type="button" class="btn btn-secondary" id="sample-exit">入力に戻る</button></div>
 <div class="canvas-stage">
 <div class="canvas memorial-canvas" id="memorial-canvas" data-design="bluegray" aria-label="1歳メモリアルキャンバスのプレビュー">
 <div class="mem-decor decor-bluegray" aria-hidden="true">
@@ -650,7 +659,6 @@ html { scroll-behavior: auto;}
 </span>
 </button>
 <div class="mem-info">
-<div class="mem-birthday-ja">1歳のお誕生日</div>
 <div class="mem-title-main"><span class="t-1st">1st</span> <span class="t-birthday">Birthday</span></div>
 <div class="mem-growth-record"><span class="gr-en">GROWTH RECORD</span></div>
 <div class="mem-kanji is-placeholder" id="pv-mem-kanji">お名前</div>
@@ -673,12 +681,12 @@ html { scroll-behavior: auto;}
 </div>
 <div class="mem-monthly-head">MONTHLY PHOTO</div>
 <div class="mem-grid" id="mem-grid"></div>
-<div class="safe-guide" aria-hidden="true"><span>安全範囲（縁から12mm）</span></div>
+<div class="safe-guide" aria-hidden="true"></div>
 </div>
 </div>
 
 <div class="char-limits" id="char-limits" aria-live="polite"></div>
-<p class="preview-note">※プレビューは完成イメージです。実際のデザインとは多少異なる場合があります。破線は縁から約12mmの安全範囲の目安で、破線自体は印刷されません。写真・文字・装飾はこの内側に収まり、背景は全面に印刷されます。お写真は枠いっぱいに表示され、位置や大きさは制作の参考にします。</p>
+<p class="preview-note">※プレビューは完成イメージです。実際のデザインとは多少異なる場合があります。お写真は枠いっぱいに表示され、位置や大きさは制作の参考にします。</p>
 
 <div class="status" id="status">
 <div class="status-row">
@@ -739,6 +747,7 @@ html { scroll-behavior: auto;}
 </button>
 
 <div class="bulk-note" id="bulk-note" role="status" aria-live="polite"></div>
+<div class="capacity-note" id="capacity-note" role="status" aria-live="polite">写真の容量：0MB（選ぶと表示されます）</div>
 <div class="slots-grid" id="slots-grid"></div>
 <div class="privacy-note">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -762,6 +771,7 @@ html { scroll-behavior: auto;}
 <label for="f-mem-romaji">お名前（ローマ字）<span class="req">必須</span><span class="char-count" id="count-mem-romaji"></span></label>
 <input id="f-mem-romaji" data-field="romaji" type="text" maxlength="30" placeholder="例）Himari" autocomplete="off">
 <p class="char-note" id="note-mem-romaji"></p>
+<p class="field-error" id="error-f-mem-romaji" role="alert"></p>
 </div>
 <div class="field full">
 <label for="f-mem-birthdate">生年月日<span class="req">必須</span></label>
@@ -905,11 +915,47 @@ var SEND_ENDPOINT = "https://script.google.com/macros/s/AKfycbwpH0V31o8awO71JIrH
 var SEND_MAX_BYTES = 35 * 1024 * 1024;
 var pageStartedAt = Date.now();
 var sending = false;
+var sentSuccessfully = false;
+var SEND_PART_TARGET_BYTES = 30 * 1024 * 1024;
+var SEND_PART_OVERHEAD_BYTES = 2 * 1024 * 1024;
+var SUBMISSION_STORAGE_KEY = "enitial-memorial-submission-v1";
+var activeSubmission = null;
+var editingLocked = false;
 var DRAFT_DAYS = 14;
 var autosaveReady = false;
 var pendingDraft = null;
 var lastAutosaveSignature = "";
 var confirmedWarningSignature = "";
+var sampleMode = false;
+var photoStates = {}; // key -> loading | error
+/* Shared production frame table, mm on F3 (220x273).
+   Source: PDF clipping frames (210x273 page), assumed printed at
+   100% centred on F3, so canvas x = PDF x + 5, y unchanged.
+   Confirm actual print offset before publishing. */
+var FRAME_MM = [
+{x:23.596,y:152.097,w:40.100,h:28.998},{x:68.497,y:152.097,w:39.837,h:28.998},
+{x:113.149,y:152.097,w:40.100,h:28.998},{x:157.364,y:152.097,w:40.028,h:28.998},
+{x:23.596,y:189.695,w:40.087,h:28.999},{x:68.497,y:189.695,w:40.100,h:28.999},
+{x:113.149,y:189.695,w:40.100,h:28.999},{x:157.292,y:189.695,w:40.100,h:28.999},
+{x:23.596,y:227.397,w:40.047,h:28.998},{x:68.497,y:227.397,w:40.100,h:28.998},
+{x:113.149,y:227.397,w:40.100,h:28.998},{x:157.292,y:227.397,w:40.100,h:28.998},
+{x:25.161,y:21.396,w:85.302,h:81.601}
+];
+var FRAME_VERSION = 2;
+function frameMm(key){ return FRAME_MM[Number(key.split("-")[1])]; }
+function layoutFrames(){
+ MONTHS.forEach(function(_,i){
+  var f=FRAME_MM[i], key="month-"+i;
+  var el=$('.photo-frame[data-pick="'+key+'"]');
+  if(el){el.style.left=(f.x/220*100)+"%";el.style.top=(f.y/273*100)+"%";el.style.width=(f.w/220*100)+"%";el.style.height=(f.h/273*100)+"%";}
+  var slot=$('[data-slot="'+key+'"]');
+  if(slot) slot.style.aspectRatio=f.w+" / "+f.h;
+  if(i<12){
+   var wrap=el&&el.parentNode, label=wrap&&wrap.querySelector(".month-label");
+   if(label){label.style.left=(f.x/220*100)+"%";label.style.top=((f.y+f.h)/273*100)+"%";label.style.width=(f.w/220*100)+"%";}
+  }
+ });
+}
 
 var $ = function (s, r) { return (r || document).querySelector(s);};
 var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s));};
@@ -937,6 +983,7 @@ return '<div class="slot" data-slot="' + key + '">' +
 imgIcon + '<span class="slot-cta">' + cta + '</span>' +
 (sub? '<span class="slot-sub">' + sub + '</span>': '') +
 '</button>' +
+'<div class="photo-warning" data-warning="' + key + '"></div>' +
 '<div class="slot-tools">' +
 '<button type="button" data-adjust="' + key + '" aria-label="' + badge + 'の写真の位置を調整">調整</button>' +
 '<button type="button" data-replace="' + key + '" aria-label="' + badge + 'の写真を差し替える">差替</button>' +
@@ -951,10 +998,11 @@ return slotHTML("month-" + i, label, "写真を選ぶ", "");
 $("#mem-grid").innerHTML = MONTHS.slice(0, 12).map(function (label, i) {
 return '<div class="mem-cell-wrap"><button type="button" class="photo-frame mem-cell" data-pick="month-' + i + '" aria-label="' + label + 'の写真を選ぶ">' +
 '<img alt="' + label + 'の写真のプレビュー">' +
-'<span class="empty-mark">' + imgIcon + '<span>' + label + '</span></span>' +
+'<span class="empty-mark">' + imgIcon + '</span>' +
 '</button><div class="month-label"><span>' + label + '</span></div></div>';
 }).join("");
 
+layoutFrames();
 /* ---------- design (fixed: blue-gray) ---------- */
 function setDesign(id, silent) {
 memDesign = "bluegray";
@@ -980,11 +1028,8 @@ photo.zoom: 1 = whole photo visible (contain); the usable minimum is
 minZoom(key) = frame completely filled (cover). photo.cx / cy: centre offset
 as a fraction of the frame width / height. */
 function canonicalAspect(key) {
-var frame = $('.photo-frame[data-pick="' + key + '"]');
-if (frame && frame.clientWidth > 0 && frame.clientHeight > 0) {
-return frame.clientWidth / frame.clientHeight;
-}
-return key === "month-12" ? 1.14 : 1.47;
+var f = frameMm(key);
+return f.w / f.h;
 }
 function sizeFractions(photo, zoom, aspect) {
 var ia = photo.img.naturalWidth / photo.img.naturalHeight;
@@ -1022,12 +1067,7 @@ return [cos * u - sin * v, (sin * u + cos * v) * aspect];
 /* every place the photo is shown: preview frame + upload slot.
 The minimum zoom fills all of them, so no gap can appear anywhere. */
 function frameAspects(key) {
-var aspects = [canonicalAspect(key)];
-var slot = $('[data-slot="' + key + '"]');
-if (slot && slot.clientWidth > 0 && slot.clientHeight > 0) {
-aspects.push(slot.clientWidth / slot.clientHeight);
-}
-return aspects;
+return [canonicalAspect(key)];
 }
 function minZoom(key) {
 var photo = photoOf(key);
@@ -1072,6 +1112,8 @@ img.style.transform = "rotate(" + (photo.angle || 0) + "deg)";
 }
 function applyTransform(key) {
 clampTransform(key);
+var warnEl=$('[data-warning="'+key+'"]');
+if(warnEl && !photoStates[key]){var qm=qualityWarning(key);warnEl.textContent=qm;warnEl.classList.toggle("show",!!qm);}
 applyToElement($('[data-slot="' + key + '"]'), key);
 applyToElement($('.photo-frame[data-pick="' + key + '"]'), key);
 if (editorKey === key) {
@@ -1083,6 +1125,17 @@ function applyAllTransforms() {
 photos.months.forEach(function (photo, i) {
 if (photo) applyTransform("month-" + i);
 });
+}
+function effectiveDpi(key){
+ var photo=photoOf(key); if(!photo||!photo.img) return null;
+ var f=frameMm(key), size=sizeFractions(photo,photo.zoom,canonicalAspect(key));
+ var dx=photo.img.naturalWidth/(size.w*f.w)*25.4;
+ var dy=photo.img.naturalHeight/(size.h*f.h)*25.4;
+ return Math.min(dx,dy);
+}
+function qualityWarning(key){
+ var dpi=effectiveDpi(key);
+ return (dpi!==null && dpi<150) ? MONTHS[Number(key.split("-")[1])]+"の写真は印刷すると粗くなる可能性があります。元の写真をおすすめします（約"+Math.round(dpi)+"dpi）。差し替えもできます。" : "";
 }
 function refreshPhotoUI(key) {
 var photo = photoOf(key);
@@ -1099,11 +1152,17 @@ frame.setAttribute("aria-label", photo
 ? labelOf(key) + "。ドラッグで移動、ピンチで拡大縮小、タップで大きく調整"
 : labelOf(key) + "を選ぶ");
 });
+var warn=$('[data-warning="'+key+'"]');
+if(warn){var msg=photoStates[key]==="loading"?"読み込み中です…":photoStates[key]==="error"?"この写真は読み込めませんでした。別の写真を選んでください。":qualityWarning(key);
+warn.textContent=msg; warn.classList.toggle("show",!!msg);}
+var miss=$('[data-slot="'+key+'"] .slot-missing');
+if(miss) miss.textContent=photoStates[key]==="loading"?"読み込み中":photoStates[key]==="error"?"読み込み失敗":"未入力";
 if (photo) applyTransform(key);
 if (editorKey === key) syncEditor();
 }
 
 function assignFile(key, file, opts) {
+if(editingLocked||sending)return Promise.resolve(false);
 var silent = !!(opts && opts.silent);
 return new Promise(function (resolve) {
 if (!file || file.type.indexOf("image/") !== 0) {
@@ -1111,12 +1170,14 @@ if (!silent) toast("画像ファイルを選んでください");
 resolve(false);
 return;
 }
+photoStates[key]="loading"; refreshPhotoUI(key); updateStatus();
 var url = URL.createObjectURL(file);
 var img = new Image();
 img.onload = function () {
+delete photoStates[key];
 var old = photoOf(key);
 if (old) URL.revokeObjectURL(old.url);
-setPhoto(key, { url: url, img: img, name: file.name, file: file, zoom: 1, cx: 0, cy: 0, angle: 0 });
+setPhoto(key, { url: url, img: img, name: file.name, file: file, lastModified: file.lastModified, zoom: 1, cx: 0, cy: 0, angle: 0 });
 updateStatus();
 try {
 photoOf(key).zoom = minZoom(key); // start frame-filling (cover)
@@ -1128,6 +1189,7 @@ if (!silent) toast(labelOf(key) + "を入れました。枠いっぱいに表示
 resolve(true);
 };
 img.onerror = function () {
+photoStates[key]="error"; refreshPhotoUI(key); updateStatus();
 URL.revokeObjectURL(url);
 if (!silent) toast("この写真は読み込めませんでした");
 resolve(false);
@@ -1137,6 +1199,7 @@ img.src = url;
 }
 
 function openPicker(key) {
+if(editingLocked||sending)return;
 pickTarget = key;
 fileInput.value = "";
 fileInput.click();
@@ -1164,6 +1227,7 @@ if (!photos.months[i]) keys.push("month-" + i);
 return keys;
 }
 function bulkAssign(fileList) {
+if(editingLocked||sending)return;
 var files = Array.prototype.slice.call(fileList || []);
 var images = files.filter(function (f) { return f.type.indexOf("image/") === 0; });
 var skipped = files.length - images.length;
@@ -1231,6 +1295,7 @@ function attachAdjust(el, getKey) {
 var pointers = new Map();
 var start = null;
 el.addEventListener("pointerdown", function (e) {
+if(editingLocked||sending)return;
 var key = getKey();
 if (!key || !photoOf(key)) return;
 if (reorder && reorder.active) return;
@@ -1340,6 +1405,7 @@ applyToElement($("#editor-frame"), editorKey);
 syncEditorControls();
 }
 function openEditor(key) {
+if(editingLocked||sending)return;
 if (!photoOf(key)) return;
 editorKey = key;
 $("#editor-overlay").classList.add("open");
@@ -1432,6 +1498,7 @@ applyTransform(editorKey);
 });
 
 document.addEventListener("click", function (e) {
+if(editingLocked||sending)return;
 if (Date.now() < suppressClickUntil) return;
 if (e.target.closest(".slot-drag-handle")) return;
 var adj = e.target.closest("[data-adjust]");
@@ -1662,21 +1729,21 @@ return el;
 }
 
 /* memorial canvas specs (info column is 44.9cqw wide) */
-function memKanjiSpec() {
-var text = fields.kanji || "お名前";
+function memKanjiSpec(src) { src=src||displayFields();
+var text = src.kanji || "お名前";
 var n = charCount(text.replace(/\s+/g, ""));
 var ls = n <= 7 ? 0.22 : 0.14;
 var base = 4.7;
 return { text: text, ls: ls, size: fitSize(text, base, 43.5, ls, 600, FONT_MINCHO) };
 }
-function memRomajiSpec() {
-var text = (fields.romaji || "Name").toUpperCase();
+function memRomajiSpec(src) { src=src||displayFields();
+var text = (src.romaji || "Name").toUpperCase();
 var n = charCount(text);
 var ls = n <= 8 ? 0.44 : n <= 12 ? 0.34 : 0.26;
 return { text: text, ls: ls, size: fitSize(text, 2.95, 43.5, ls, 500, FONT_CORMORANT) };
 }
-function memBirthdateSize() {
-var date = fmtDate(fields.birthdate) || "----.--.--";
+function memBirthdateSize(src) { src=src||displayFields();
+var date = fmtDate(src.birthdate) || "----.--.--";
 var widthEm = 4 * 0.78 + textWidthEm(date, 500, FONT_CORMORANT);
 return Math.min(3.3, (43.5 - 0.8) / widthEm);
 }
@@ -1732,39 +1799,33 @@ if (v === "" || v == null) return "--.-";
 var n = Number(v);
 return isNaN(n) ? String(v) : n.toFixed(1);
 }
-function growthHeight() {
-var diff = "";
-if (fields.height !== "" && fields.height1y !== "") {
-var d = Number(fields.height1y) - Number(fields.height);
-if (!isNaN(d)) diff = (d >= 0 ? "+" : "") + d.toFixed(1) + " cm";
+var SAMPLE_FIELDS={kanji:"高橋 陽葵",romaji:"Himari",birthdate:"2026-04-12",height:"49.5",weight:"3120",height1y:"74.8",weight1y:"9200"};
+function displayFields(){ return sampleMode ? Object.assign({},fields,SAMPLE_FIELDS) : fields; }
+function growthHeight(src) {
+src=src||displayFields();
+var v=fieldValidation(src), bad=v.errors.height||v.errors.height1y;
+var diff="";
+if(!bad && src.height!=="" && src.height1y!==""){var d=Number(src.height1y)-Number(src.height); if(!isNaN(d)) diff=(d>=0?"+":"")+d.toFixed(1)+" cm";}
+return {values: bad?"確認中":"出生時 "+fmtCm(src.height)+"cm → 1歳時 "+fmtCm(src.height1y)+"cm",diff:bad?"確認中":diff};
 }
-return {
-values: "出生時 " + fmtCm(fields.height) + "cm → 1歳時 " + fmtCm(fields.height1y) + "cm",
-diff: diff
-};
-}
-function growthWeight() {
-var diff = "";
-if (fields.weight !== "" && fields.weight1y !== "") {
-var d = Number(fields.weight1y) - Number(fields.weight);
-if (!isNaN(d)) diff = (d >= 0 ? "+" : "") + fmtWeight(Math.round(d)) + " g";
-}
-return {
-values: "出生時 " + (fields.weight !== "" ? fmtWeight(fields.weight) : "----") + "g → 1歳時 " +
-(fields.weight1y !== "" ? fmtWeight(fields.weight1y) : "----") + "g",
-diff: diff
-};
+function growthWeight(src) {
+src=src||displayFields();
+var v=fieldValidation(src), bad=v.errors.weight||v.errors.weight1y;
+var diff="";
+if(!bad && src.weight!=="" && src.weight1y!==""){var d=Number(src.weight1y)-Number(src.weight); if(!isNaN(d)) diff=(d>=0?"+":"")+fmtWeight(Math.round(d))+" g";}
+return {values: bad?"確認中":"出生時 "+(src.weight!==""?fmtWeight(src.weight):"----")+"g → 1歳時 "+(src.weight1y!==""?fmtWeight(src.weight1y):"----")+"g",diff:bad?"確認中":diff};
 }
 
 function updatePreview() {
-var memKanji = memKanjiSpec();
-setPreviewText("pv-mem-kanji", fields.kanji, "お名前");
+var df=displayFields();
+var memKanji = memKanjiSpec(df);
+setPreviewText("pv-mem-kanji", df.kanji, "お名前");
 applyFit("pv-mem-kanji", memKanji);
-var memRomaji = memRomajiSpec();
-setPreviewText("pv-mem-romaji", fields.romaji, "Name");
+var memRomaji = memRomajiSpec(df);
+setPreviewText("pv-mem-romaji", df.romaji, "Name");
 applyFit("pv-mem-romaji", memRomaji);
-setPreviewText("pv-mem-birthdate", fmtDate(fields.birthdate), "----.--.--");
-document.querySelector(".mem-birthdate").style.fontSize = memBirthdateSize() + "cqw";
+setPreviewText("pv-mem-birthdate", fmtDate(df.birthdate), "----.--.--");
+document.querySelector(".mem-birthdate").style.fontSize = memBirthdateSize(df) + "cqw";
 var gh = growthHeight(), gw = growthWeight();
 [["pv-growth-height", gh.values], ["pv-growth-weight", gw.values]].forEach(function (pair) {
 var el = document.getElementById(pair[0]);
@@ -1782,6 +1843,7 @@ updateCharGuides();
 
 $$("[data-field]").forEach(function (input) {
 input.addEventListener("input", function () {
+if(editingLocked||sending){input.value=fields[input.getAttribute("data-field")]||"";return;}
 var key = input.getAttribute("data-field");
 fields[key] = key === "remarks" ? input.value : input.value.trim();
 $$('[data-field="' + key + '"]').forEach(function (other) {
@@ -1796,24 +1858,38 @@ scheduleAutosave();
 /* ---------- status / missing ---------- */
 
 function normalizedOrderNumber() {
-return (fields.orderNumber || "").replace(/[\s\u3000]/g, "");
+return (fields.orderNumber || "").trim()
+ .replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);})
+ .replace(/[－−―ー]/g,"-").replace(/[\s\u3000]/g,"");
 }
 function validOrderNumber() {
-return /^\d{4,6}-\d{8}-\d{6,10}$/.test(normalizedOrderNumber());
+var n=normalizedOrderNumber();
+var m=/^(\d{4,6})-(\d{8})-(\d{6,10})$/.exec(n);
+if(!m) return false;
+if(/^0+$/.test(m[1])||/^0+$/.test(m[3])) return false;
+if(n==="123456-20261221-00000001") return false;
+var y=+m[2].slice(0,4),mo=+m[2].slice(4,6),d=+m[2].slice(6,8);
+var dt=new Date(y,mo-1,d);
+if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d) return false;
+if(y<2000||dt>new Date(Date.now()+86400000)) return false;
+return true;
 }
 function numValue(key) {
 if (fields[key] === "" || fields[key] == null) return null;
 var n = Number(fields[key]);
 return isNaN(n) ? null : n;
 }
-function fieldValidation() {
+function fieldValidation(src) { src=src||fields;
 var errors = {};
 var warnings = [];
-if (fields.orderNumber && !validOrderNumber()) {
+if (src.orderNumber && !validOrderNumber()) {
 errors.orderNumber = "受注番号が不完全です。楽天の注文履歴または注文確認メールの番号を、ハイフンを含めてそのまま入力してください。";
 }
-if (fields.birthdate) {
-var bd = new Date(fields.birthdate + "T00:00:00");
+if (src.romaji && !/^[A-Za-z][A-Za-z .'-]*$/.test(src.romaji.trim())) {
+errors.romaji = "ローマ字は英字で入力してください。例：Himari";
+}
+if (src.birthdate) {
+var bd = new Date(src.birthdate + "T00:00:00");
 if (isNaN(bd.getTime()) || bd > new Date()) errors.birthdate = "生年月日をご確認ください。";
 }
 var ranges = {
@@ -1846,10 +1922,10 @@ var v = fieldValidation();
 var reqs = [];
 reqs.push({ label: "受注番号", done: validOrderNumber(), target: "#f-order-number", group: "text" });
 MONTHS.forEach(function (label, i) {
-reqs.push({ label: label + "の写真", done: !!photos.months[i], target: '[data-slot="month-' + i + '"]', group: "photo" });
+reqs.push({ label: label + "の写真" + (photoStates["month-"+i]==="loading"?"（読み込み中）":photoStates["month-"+i]==="error"?"（読み込み失敗）":""), done: !!photos.months[i] && !photoStates["month-"+i], target: '[data-slot="month-' + i + '"]', group: "photo" });
 });
 reqs.push({ label: "お名前（漢字）", done: !!fields.kanji, target: "#f-mem-kanji", group: "text" });
-reqs.push({ label: "お名前（ローマ字）", done: !!fields.romaji, target: "#f-mem-romaji", group: "text" });
+reqs.push({ label: "お名前（ローマ字）", done: !!fields.romaji && !v.errors.romaji, target: "#f-mem-romaji", group: "text" });
 reqs.push({ label: "生年月日", done: !!fields.birthdate && !v.errors.birthdate, target: "#f-mem-birthdate", group: "text" });
 reqs.push({ label: "出生時の身長", done: fields.height !== "" && !v.errors.height, target: "#f-mem-height", group: "text" });
 reqs.push({ label: "出生時の体重", done: fields.weight !== "" && !v.errors.weight, target: "#f-mem-weight", group: "text" });
@@ -1859,7 +1935,7 @@ return reqs;
 }
 function showFieldErrors() {
 var v = fieldValidation();
-var map = { orderNumber: ["#order-error", "#f-order-number"], height: ["#error-f-mem-height", "#f-mem-height"], weight: ["#error-f-mem-weight", "#f-mem-weight"], height1y: ["#error-f-mem-height1y", "#f-mem-height1y"], weight1y: ["#error-f-mem-weight1y", "#f-mem-weight1y"] };
+var map = { orderNumber: ["#order-error", "#f-order-number"], height: ["#error-f-mem-height", "#f-mem-height"], weight: ["#error-f-mem-weight", "#f-mem-weight"], romaji: ["#error-f-mem-romaji", "#f-mem-romaji"], height1y: ["#error-f-mem-height1y", "#f-mem-height1y"], weight1y: ["#error-f-mem-weight1y", "#f-mem-weight1y"] };
 Object.keys(map).forEach(function (key) {
 var el = $(map[key][0]), input = $(map[key][1]);
 if (el) { el.textContent = v.errors[key] || ""; el.classList.toggle("show", !!v.errors[key]); }
@@ -1869,6 +1945,7 @@ if (input) input.setAttribute("aria-invalid", v.errors[key] ? "true" : "false");
 return v;
 }
 function validateBeforeSend() {
+if(sampleMode){toast("サンプル表示中は送信・保存できません。入力に戻ってください");return false;}
 var reqs = requirements();
 var missing = reqs.filter(function (r) { return !r.done; });
 var v = showFieldErrors();
@@ -1882,6 +1959,12 @@ if (el.tagName === "INPUT") setTimeout(function () { el.focus({ preventScroll: t
 }
 return false;
 }
+var oversize=currentSplitPlan().oversize;
+if(oversize.length){
+ toast(oversize.map(function(x){return x.label;}).join("、")+"の容量が大きすぎます。その写真だけ差し替えてください");
+ var oe=$('[data-slot="'+oversize[0].key+'"]'); if(oe)oe.scrollIntoView({behavior:"smooth",block:"center"});
+ return false;
+}
 if (v.warnings.length) {
 var sig = v.warnings.join("|") + "|" + fields.height + "|" + fields.height1y + "|" + fields.weight + "|" + fields.weight1y;
 if (confirmedWarningSignature !== sig) {
@@ -1893,7 +1976,88 @@ return true;
 }
 
 
+function photoTotalBytes(){return photos.months.reduce(function(sum,ph){return sum+((ph&&ph.file&&ph.file.size)||0);},0);}
+/* SPLIT_PLAN_START */
+function planSplit(entries){
+ var groups=[],sizes=[],oversize=[],total=0;
+ (entries||[]).forEach(function(entry){
+  var sz=Number(entry.size)||0; total+=sz;
+  if(sz+SEND_PART_OVERHEAD_BYTES>SEND_MAX_BYTES)oversize.push(entry);
+  if(!groups.length||(groups[groups.length-1].length&&sizes[sizes.length-1]+sz>SEND_PART_TARGET_BYTES)){
+   groups.push([]);sizes.push(SEND_PART_OVERHEAD_BYTES);
+  }
+  groups[groups.length-1].push(entry.key);sizes[sizes.length-1]+=sz;
+ });
+ if(!groups.length){groups=[[]];sizes=[SEND_PART_OVERHEAD_BYTES];}
+ return {groups:groups,sizes:sizes,oversize:oversize,totalBytes:total,partTotal:groups.length};
+}
+/* SPLIT_PLAN_END */
+function currentSplitPlan(){
+ return planSplit(ALL_KEYS.filter(function(key){return photoOf(key);}).map(function(key){
+  var ph=photoOf(key);return {key:key,label:labelOf(key),size:(ph.file&&ph.file.size)||0};
+ }));
+}
+function fmtMB(bytes){return (bytes/1024/1024).toFixed(bytes>=10*1024*1024?0:1);}
+function updateCapacity(){
+ var el=$("#capacity-note"); if(!el)return;
+ var plan=currentSplitPlan(); var count=photos.months.filter(Boolean).length;
+ var html="<strong>写真の容量：約"+fmtMB(plan.totalBytes)+"MB</strong>（"+count+" / 13枚）";
+ if(count&&!plan.oversize.length)html+=plan.partTotal>1?"<br>大きい写真でも大丈夫です。元画像のまま、自動で"+plan.partTotal+"回に分けて送信します。":"<br>このまま1回で送信できます。";
+ if(plan.oversize.length)html+="<br><strong>容量が大きすぎる写真："+plan.oversize.map(function(x){return x.label;}).join("、")+"</strong><br>この写真だけ、容量の小さい元の写真に差し替えてください。";
+ el.innerHTML=html;
+}
+function simpleHash(text){
+ var h1=0x811c9dc5,h2=0x01000193;
+ for(var i=0;i<text.length;i++){var c=text.charCodeAt(i);h1=Math.imul(h1^c,0x01000193)>>>0;h2=Math.imul(h2+c+i,0x85ebca6b)>>>0;}
+ return ("0000000"+h1.toString(16)).slice(-8)+("0000000"+h2.toString(16)).slice(-8);
+}
+function photoLastModified(ph){return ph?(ph.lastModified!=null?ph.lastModified:(ph.file&&ph.file.lastModified)):null;}
+function submissionFingerprint(){
+ return simpleHash(JSON.stringify({f:fields,p:photos.months.map(function(ph){
+  return ph?[ph.name,ph.file&&ph.file.size,photoLastModified(ph),ph.zoom,ph.cx,ph.cy,ph.angle||0]:null;
+ })}));
+}
+function loadSubmissionState(){
+ try{
+  var raw=localStorage.getItem(SUBMISSION_STORAGE_KEY); if(!raw)return null;
+  var st=JSON.parse(raw);
+  if(!st||!st.submissionId||!st.fingerprint||(st.expiresAt&&st.expiresAt<Date.now()))return null;
+  return st;
+ }catch(e){return null;}
+}
+function saveSubmissionState(st){
+ activeSubmission=st;
+ try{localStorage.setItem(SUBMISSION_STORAGE_KEY,JSON.stringify(st));}catch(e){}
+}
+function getOrCreateSubmission(plan){
+ var fp=submissionFingerprint(), st=loadSubmissionState();
+ var planSig=simpleHash(JSON.stringify(plan.groups));
+ if(!st||st.fingerprint!==fp||st.planSig!==planSig){
+  var rand="";
+  try{var a=new Uint32Array(3);crypto.getRandomValues(a);rand=Array.prototype.map.call(a,function(n){return n.toString(16);}).join("");}catch(e){rand=String(Date.now())+Math.random();}
+  st={submissionId:"sub-"+fp+"-"+simpleHash(rand),fingerprint:fp,planSig:planSig,partTotal:plan.partTotal,receipts:{},completed:false,groupReceipt:"",createdAt:Date.now(),expiresAt:Date.now()+14*24*60*60*1000};
+  saveSubmissionState(st);
+ }
+ activeSubmission=st; return st;
+}
+function refreshSubmissionState(){
+ var st=loadSubmissionState();
+ if(st&&st.fingerprint===submissionFingerprint()){
+  activeSubmission=st; sentSuccessfully=!!st.completed;
+ }else if(!sending){activeSubmission=null;sentSuccessfully=false;}
+ return activeSubmission;
+}
+function setEditingLocked(locked){
+ editingLocked=locked;
+ document.body.classList.toggle("sending-locked",locked);
+ $$("input,textarea,select,button").forEach(function(el){
+  if(locked){if(el.dataset.prevDisabled===undefined)el.dataset.prevDisabled=el.disabled?"1":"0";el.disabled=true;}
+  else if(el.dataset.prevDisabled!==undefined){el.disabled=el.dataset.prevDisabled==="1";delete el.dataset.prevDisabled;}
+ });
+ if(!locked)updateStatus();
+}
 function updateStatus() {
+if(!sending)refreshSubmissionState();
 var reqs = requirements();
 var done = reqs.filter(function (r) { return r.done; }).length;
 var missing = reqs.filter(function (r) { return !r.done; });
@@ -1908,18 +2072,20 @@ $("#text-status-count").textContent = textDone + " / 8項目";
 $("#progress-bar").style.width = pct + "%";
 $("#status").classList.toggle("done", missing.length === 0);
 $("#status-title").textContent = "入力の進み具合";
+var warnChips=MONTHS.map(function(label,i){var q=photos.months[i]?qualityWarning("month-"+i):"";return q?'<button type="button" class="missing-chip warn" data-goto="[data-slot=month-'+i+']">'+label+'の写真 ・画質の警告（差し替えできます）</button>':"";}).join("");
+updateCapacity();
 $("#missing-list").innerHTML = missing.map(function (r) {
 return '<button type="button" class="missing-chip" data-goto="' + r.target + '">' + r.label + ' ・未入力／要確認</button>';
-}).join("");
-var complete = missing.length === 0;
+}).join("") + warnChips;
+var complete = missing.length === 0 && !sampleMode;
 ["#mail-zip-btn", "#share-zip-btn", "#export-zip-btn", "#mobile-save-btn"].forEach(function (sel) {
 var btn = $(sel);
-if (btn) { btn.disabled = !complete || sending; btn.setAttribute("aria-disabled", complete && !sending ? "false" : "true"); }
+if (btn) { btn.disabled = !complete || sending || sentSuccessfully; btn.setAttribute("aria-disabled", complete && !sending ? "false" : "true"); }
 });
 var consentOk = !!($("#send-consent") && $("#send-consent").checked);
 ["#send-zip-btn", "#mobile-send-btn"].forEach(function (sel) {
 var btn = $(sel);
-if (btn) { btn.disabled = !complete || !consentOk || sending; btn.setAttribute("aria-disabled", complete && consentOk && !sending ? "false" : "true"); }
+if (btn) { btn.disabled = !complete || !consentOk || sending || sentSuccessfully; btn.setAttribute("aria-disabled", complete && consentOk && !sending && !sentSuccessfully ? "false" : "true"); btn.textContent=sentSuccessfully?"送信済みです":(activeSubmission&&Object.keys(activeSubmission.receipts||{}).length?"続きを送信する":"当店へ送信する"); }
 });
 try { showFieldErrors(); } catch (err) {}
 }
@@ -2084,20 +2250,17 @@ bluegray: { bg: "#fdfcf9", ink: "#3f3a36", accent: "#7d99a8", soft: "#dbe5ea", b
 };
 
 function drawMemorial(ctx) {
+var df=displayFields();
 var th = MEM_THEMES[memDesign] || MEM_THEMES.bluegray;
 var u = W / 100; /* 1cqw in px */
 ctx.fillStyle = th.bg; ctx.fillRect(0, 0, W, H); // background bleeds to the edge
-var safe = 5.45 * u; // 12mm safe margin: every element stays inside
-var innerW = W - safe * 2;
-var topH = 36 * u;
-var mainW = innerW * 0.46;
-var infoX = safe + mainW + 3.2 * u, infoW = W - safe - infoX, cx = infoX + infoW / 2;
-var growthY = safe + topH + 1.1 * u, growthH = 10.8 * u;
-var headY = growthY + growthH + 2.2 * u;
-var gridY = headY + 2.4 * u, gridH = H - safe - gridY;
-var gapX = 1.6 * u, gapY = 4.2 * u, labelH = 3.11 * u;
-var cellW = (innerW - gapX * 3) / 4;
-var cellPhotoH = (gridH - gapY * 2) / 3 - labelH;
+var mmX = W / 220, mmY = H / 273;
+var safe = 23.596 * mmX;
+var innerW = 173.796 * mmX;
+var mainF = FRAME_MM[12];
+var infoX = 115.5 * mmX, infoW = 86.9 * mmX, cx = infoX + infoW / 2;
+var growthY = 110.7 * mmY, growthH = 30 * mmY;
+var headY = 143.5 * mmY;
 
 function star(x, y, r, color) {
 ctx.fillStyle = color; ctx.beginPath();
@@ -2119,22 +2282,25 @@ emptyBg: th.emptyBg, emptyInk: th.emptyInk
 }
 var mainOpts = frameOpts();
 mainOpts.radius = px(3);
-drawCover(ctx, photos.months[12], safe, safe, mainW, topH, "1歳の写真", null, mainOpts);
+drawCover(ctx, photos.months[12], mainF.x*mmX, mainF.y*mmY, mainF.w*mmX, mainF.h*mmY, "1歳の写真", null, mainOpts);
 
 /* title / name / birthdate (positions and fitted sizes match the preview) */
 ctx.textAlign = "center"; ctx.textBaseline = "middle";
 ctx.fillStyle = th.accent;
 ctx.font = "700 " + 2.15 * u + "px 'Shippori Mincho B1', serif";
-drawSpacedText(ctx, "1歳のお誕生日", cx, H * 0.054, 2.15 * u * 0.34);
+/* PDF has no 1歳のお誕生日 line */
 
-ctx.font = "italic 600 " + 8.97 * u + "px 'EB Garamond', serif";
+ctx.font = "italic 600 " + 14.0 * u + "px 'EB Garamond', serif";
 ctx.fillStyle = th.accent;
-ctx.fillText("1st", cx, H * 0.093);
-ctx.font = "italic 600 " + 7.8 * u + "px 'EB Garamond', serif";
+ctx.fillText("1st", cx, 32*mmY);
+var birthdaySize=10.6*u;
+ctx.font = "italic 600 " + birthdaySize + "px 'EB Garamond', serif";
+var birthdayW=ctx.measureText("Birthday").width, birthdayMax=W*0.375;
+if(birthdayW>birthdayMax){birthdaySize*=birthdayMax/birthdayW;ctx.font="italic 600 "+birthdaySize+"px 'EB Garamond', serif";}
 ctx.fillStyle = th.ink;
-ctx.fillText("Birthday", cx, H * 0.15);
+ctx.fillText("Birthday", cx, 53*mmY);
 
-var grY = H * 0.19;
+var grY = 64*mmY;
 ctx.fillStyle = "#8d857b";
 ctx.font = "600 " + 2.1 * u + "px 'EB Garamond', 'Shippori Mincho B1', serif";
 var grW = drawSpacedText(ctx, "GROWTH RECORD", cx, grY, 2.1 * u * 0.42);
@@ -2145,37 +2311,35 @@ ctx.beginPath(); ctx.moveTo(seg[0], grY); ctx.lineTo(seg[1], grY); ctx.stroke();
 });
 ctx.globalAlpha = 1;
 
-var kanjiSpec = memKanjiSpec();
-ctx.fillStyle = fields.kanji ? th.ink : "#c9bda6";
+var kanjiSpec = memKanjiSpec(df);
+ctx.fillStyle = df.kanji ? th.ink : "#c9bda6";
 ctx.font = "600 " + kanjiSpec.size * u + "px 'Shippori Mincho B1', serif";
-drawSpacedText(ctx, kanjiSpec.text, cx, H * 0.225, kanjiSpec.size * u * kanjiSpec.ls);
-var romajiSpec = memRomajiSpec();
-ctx.fillStyle = fields.romaji ? th.accent : "#c9bda6";
+drawSpacedText(ctx, kanjiSpec.text, cx, 78*mmY, kanjiSpec.size * u * kanjiSpec.ls);
+var romajiSpec = memRomajiSpec(df);
+ctx.fillStyle = df.romaji ? th.accent : "#c9bda6";
 ctx.font = "500 " + romajiSpec.size * u + "px 'EB Garamond', serif";
-drawSpacedText(ctx, romajiSpec.text, cx, H * 0.255, romajiSpec.size * u * romajiSpec.ls);
-var bdSize = memBirthdateSize();
-var bdDate = fmtDate(fields.birthdate) || "----.--.--";
-ctx.fillStyle = fields.birthdate ? th.ink : "#c9bda6";
+drawSpacedText(ctx, romajiSpec.text, cx, 90*mmY, romajiSpec.size * u * romajiSpec.ls);
+var bdSize = memBirthdateSize(df);
+var bdDate = fmtDate(df.birthdate) || "----.--.--";
+ctx.fillStyle = df.birthdate ? th.ink : "#c9bda6";
 ctx.font = "600 " + bdSize * 0.78 * u + "px 'Shippori Mincho B1', serif";
 var bdLabelW = ctx.measureText("生年月日").width;
 ctx.font = "500 " + bdSize * u + "px 'EB Garamond', 'Shippori Mincho B1', serif";
 var bdDateW = ctx.measureText(bdDate).width + bdSize * u * 0.08 * Math.max(0, bdDate.length - 1);
 var bdX = cx - (bdLabelW + 0.8 * u + bdDateW) / 2;
-var bdY = H * 0.283;
+var bdY = 99*mmY;
 ctx.textAlign = "left";
 ctx.font = "600 " + bdSize * 0.78 * u + "px 'Shippori Mincho B1', serif";
 ctx.fillStyle = "#8d857b";
 ctx.fillText("生年月日", bdX, bdY);
 ctx.font = "500 " + bdSize * u + "px 'EB Garamond', 'Shippori Mincho B1', serif";
-ctx.fillStyle = fields.birthdate ? th.ink : "#c9bda6";
+ctx.fillStyle = df.birthdate ? th.ink : "#c9bda6";
 drawSpacedLeft(ctx, bdDate, bdX + bdLabelW + 0.8 * u, bdY, bdSize * u * 0.08);
 ctx.textAlign = "center";
 
 /* growth comparison strip */
 ctx.strokeStyle = "#ddd5c8"; ctx.lineWidth = px(2);
-[growthY, growthY + growthH].forEach(function (yy) {
-ctx.beginPath(); ctx.moveTo(safe, yy); ctx.lineTo(W - safe, yy); ctx.stroke();
-});
+/* PDF growth strip: vertical dividers only */
 var msgW = innerW * 0.21;
 var colW = (innerW - msgW) / 2;
 [safe + msgW, safe + msgW + colW].forEach(function (xx) {
@@ -2196,7 +2360,7 @@ ctx.font = "700 " + 2.2 * u + "px 'Shippori Mincho B1', serif";
 var labelW = ctx.measureText(label).width;
 ctx.font = "600 " + 2.2 * 0.82 * u + "px 'EB Garamond', serif";
 var labelEnW = ctx.measureText(labelEn).width + 2.2 * 0.82 * u * 0.18 * (labelEn.length - 1);
-var labelX = ccx - (labelW + 0.7 * u + labelEnW) / 2;
+var labelX = labelEn ? ccx - (labelW + 0.7 * u + labelEnW) / 2 : ccx - labelW / 2;
 ctx.textAlign = "left";
 ctx.font = "700 " + 2.2 * u + "px 'Shippori Mincho B1', serif";
 ctx.fillText(label, labelX, growthY + 2.0 * u);
@@ -2218,9 +2382,9 @@ roundRect(ctx, ccx - bw / 2, growthY + growthH - 1 * u - badgeH, bw, badgeH, bad
 ctx.fillStyle = diff ? th.badgeInk : "#b8ab94";
 ctx.fillText(badgeText, ccx, growthY + growthH - 1 * u - badgeH / 2);
 }
-var gh = growthHeight(), gw = growthWeight();
-growthCol(0, "身長", "HEIGHT", gh.values, gh.diff, "+--.- cm");
-growthCol(1, "体重", "WEIGHT", gw.values, gw.diff, "+---- g");
+var gh = growthHeight(df), gw = growthWeight(df);
+growthCol(0, "身長", "", gh.values, gh.diff, "+--.- cm");
+growthCol(1, "体重", "", gw.values, gw.diff, "+---- g");
 
 /* monthly heading */
 ctx.fillStyle = "#8d857b";
@@ -2231,18 +2395,16 @@ ctx.strokeStyle = "#ddd5c8"; ctx.lineWidth = px(2);
 ctx.beginPath(); ctx.moveTo(seg[0], headY); ctx.lineTo(seg[1], headY); ctx.stroke();
 });
 
-/* month grid: label below each photo */
+/* month grid: exact FRAME_MM positions, label below each photo */
 for (var i = 0; i < 12; i++) {
-var col = i % 4, row = Math.floor(i / 4);
-var fx = safe + col * (cellW + gapX);
-var fy = gridY + row * (cellPhotoH + labelH + gapY);
-drawCover(ctx, photos.months[i], fx, fy, cellW, cellPhotoH, MONTHS[i], null, frameOpts());
+var fr = FRAME_MM[i];
+drawCover(ctx, photos.months[i], fr.x*mmX, fr.y*mmY, fr.w*mmX, fr.h*mmY, "", null, frameOpts());
 ctx.font = "600 " + 2.15 * u + "px 'Shippori Mincho B1', serif";
 ctx.fillStyle = th.ink;
-ctx.fillText(MONTHS[i], fx + cellW / 2, fy + cellPhotoH + labelH / 2 + 0.2 * u);
+ctx.fillText(MONTHS[i], (fr.x+fr.w/2)*mmX, (fr.y+fr.h+4.2)*mmY);
+}
 }
 
-}
 
 function renderBlob(width, height) {
 return new Promise(function (resolve, reject) {
@@ -2427,9 +2589,9 @@ $("#guide-overlay").classList.remove("open");
 }
 
 /* -> Promise<{ blob, filename, missing }> or null when nothing to save yet */
-function buildOrderZip() {
-if (!validateBeforeSend()) return null;
-var present = ALL_KEYS.filter(function (key) { return photoOf(key); });
+function buildOrderZip(subsetKeys, partInfo) {
+if (!partInfo && !validateBeforeSend()) return null;
+var present = (subsetKeys||ALL_KEYS).filter(function (key) { return photoOf(key); });
 toast("注文データを作成しています…");
 var size = previewSize();
 var namePart = fields.kanji ? "_" + fields.kanji.replace(/[\s\/\\:*?"<>|]+/g, "") : "";
@@ -2443,7 +2605,8 @@ label: labelOf(key),
 file: "photos/" + key + "." + photoExt(photo),
 name: photo.name || (key + "." + photoExt(photo)),
 zoom: photo.zoom, cx: photo.cx, cy: photo.cy, angle: photo.angle || 0,
-width: photo.img.naturalWidth, height: photo.img.naturalHeight
+width: photo.img.naturalWidth, height: photo.img.naturalHeight,
+frameMm: frameMm(key), effectiveDpi: Math.round(effectiveDpi(key)||0)
 };
 });
 var data = {
@@ -2462,10 +2625,14 @@ name: DESIGNS[designIndex(memDesign)].name,
 description: DESIGNS[designIndex(memDesign)].sub
 },
 canvas: "F3 220x273mm (portrait)",
-orderNumber: fields.orderNumber,
+frameTable: {version: FRAME_VERSION, unit:"mm", origin:"F3 top-left", assumption:"PDF 210x273 printed 100% centred on F3 (x+5mm); confirm print offset", frames: FRAME_MM},
+orderNumber: normalizedOrderNumber(),
+part: partInfo||{index:1,total:1},
+submissionId: partInfo&&partInfo.submissionId||"",
+photoKeys: present,
 remarks: fields.remarks.trim(),
 fields: {
-orderNumber: fields.orderNumber,
+orderNumber: normalizedOrderNumber(),
 kanji: fields.kanji, romaji: fields.romaji, birthdate: fields.birthdate,
 height: fields.height, weight: fields.weight,
 height1y: fields.height1y, weight1y: fields.weight1y,
@@ -2473,7 +2640,7 @@ remarks: fields.remarks.trim()
 },
 photos: photoEntries
 };
-var orderText = copyText() + "\n\n【プレビュー画像】\n" +
+var orderText = copyText() + (partInfo&&partInfo.total>1?"\n\n【分割送信】"+partInfo.index+" / "+partInfo.total+"（同じ受注番号・同じ送信の続きです）":"") + "\n\n【プレビュー画像】\n" +
 "「" + previewName + "」は仕上がりイメージの確認用です。最終の制作データではありません。\n" +
 "制作は、写真の元データと入力内容をもとに当店で行います。\n";
 var files = [
@@ -2488,7 +2655,7 @@ return makeZip(files);
 }).then(function (zip) {
 return {
 blob: zip,
-filename: "注文データ_" + canvasName() + namePart + ".zip",
+filename: "注文データ_" + canvasName() + namePart + (partInfo&&partInfo.total>1?"_part"+partInfo.index+"of"+partInfo.total:"") + ".zip",
 missing: missingCount()
 };
 });
@@ -2592,56 +2759,69 @@ setSendResult("err", "送信できませんでした", message + " 下の「そ�
 var other = $("#other-methods");
 if (other) other.open = true;
 }
+function postZipPart(order, partInfo, snapshot){
+ return blobToBase64(order.blob).then(function(base64){
+  return fetch(SEND_ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({
+   orderNumber:snapshot.orderNumber,base64:base64,consent:true,
+   honeypot:($("#send-website")||{}).value||"",startedAt:pageStartedAt,
+   submissionId:partInfo.submissionId,idempotencyKey:partInfo.idempotencyKey,
+   fingerprint:snapshot.fingerprint,part:partInfo.index,partTotal:partInfo.total,
+   photoKeys:partInfo.photoKeys,expectedPhotoKeys:ALL_KEYS
+  })});
+ }).then(function(res){return res.json();}).then(function(result){
+  if(!result||!result.ok||!result.receipt)throw new Error((result&&result.error)||"送信できませんでした");
+  return result;
+ });
+}
 function sendZipDirect() {
-if (sending) return;
-if (!($("#send-consent") && $("#send-consent").checked)) {
-toast("同意にチェックしてください");
-var c = $("#send-consent");
-if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.focus({ preventScroll: true }); }
-return;
-}
-var job = buildOrderZip();
-if (!job) return;
-sending = true;
-updateStatus();
+if (sending || sentSuccessfully) return;
+if (!($("#send-consent") && $("#send-consent").checked)) { toast("同意にチェックしてください"); return; }
+if (!validateBeforeSend()) return;
+var plan=currentSplitPlan();
+var state=getOrCreateSubmission(plan);
+if(state.completed){sentSuccessfully=true;updateStatus();return;}
+var snapshot={fields:Object.assign({},fields),orderNumber:normalizedOrderNumber(),fingerprint:submissionFingerprint(),
+ photos:photos.months.map(function(ph){return ph?{name:ph.name,size:ph.file&&ph.file.size,lastModified:photoLastModified(ph),zoom:ph.zoom,cx:ph.cx,cy:ph.cy,angle:ph.angle||0}:null;})};
+sending = true; setEditingLocked(true);
 $("#send-result").className = "send-result";
-setSendProgress("注文データを作成しています…", 25);
-job.then(function (order) {
-lastOrderFile = { blob: order.blob, filename: order.filename };
-if (order.blob.size > SEND_MAX_BYTES) {
-sendFailed("データが大きすぎます（35MBまで）。");
-return null;
-}
-setSendProgress("当店へ送信しています…画面を閉じずにお待ちください", 60);
-return blobToBase64(order.blob).then(function (base64) {
-var payload = {
-orderNumber: normalizedOrderNumber(),
-base64: base64,
-consent: true,
-honeypot: ($("#send-website") || {}).value || "",
-startedAt: pageStartedAt
-};
-return fetch(SEND_ENDPOINT, {
-method: "POST",
-headers: { "Content-Type": "text/plain;charset=utf-8" },
-body: JSON.stringify(payload)
+setSendProgress("注文データを作成しています…", 15);
+var groups=plan.groups, receipts=Object.assign({},state.receipts||{}), lastResult=null;
+var chain=Promise.resolve();
+groups.forEach(function(keys,i){
+ chain=chain.then(function(){
+  if(receipts[String(i+1)]){
+   setSendProgress("受領済みの"+(i+1)+" / "+groups.length+"回目は送り直しません",25+Math.round(65*(i+1)/groups.length));
+   return null;
+  }
+  if(submissionFingerprint()!==snapshot.fingerprint)throw new Error("送信中の内容が変わったため停止しました。もう一度お試しください。");
+  setSendProgress(groups.length>1?("当店へ送信しています… "+(i+1)+" / "+groups.length+"回目"):"当店へ送信しています…画面を閉じずにお待ちください", 25+Math.round(65*i/groups.length));
+  var partInfo={index:i+1,total:groups.length,submissionId:state.submissionId,photoKeys:keys,
+   idempotencyKey:state.submissionId+":part-"+(i+1)+":"+simpleHash(snapshot.fingerprint+JSON.stringify(keys))};
+  return buildOrderZip(keys,partInfo).then(function(order){
+   if(order.blob.size>SEND_MAX_BYTES)throw new Error(keys.map(labelOf).join("、")+"の容量が大きすぎます。その写真だけ差し替えてください。");
+   return postZipPart(order,partInfo,snapshot);
+  }).then(function(result){
+   lastResult=result; receipts[String(i+1)]=result.partReceipt||result.receipt;
+   state.receipts=receipts; state.groupReceipt=result.receipt; state.completed=!!result.complete;
+   state.expiresAt=Date.now()+14*24*60*60*1000; saveSubmissionState(state);
+  });
+ });
 });
-}).then(function (res) {
-setSendProgress("受付を確認しています…", 90);
-return res.json();
-}).then(function (result) {
-if (!result || !result.ok || !result.receipt) {
-sendFailed((result && result.error) || "時間をおいて、もう一度お試しください。");
-return;
-}
-sending = false;
-setSendProgress(null);
-updateStatus();
-setSendResult("ok", "送信が完了しました", "受付番号：" + result.receipt + "　当店でデータを確認し、5営業日以内に完成イメージをメールで送ります。");
-toast("送信が完了しました（受付番号：" + result.receipt + "）");
-});
-}).catch(function () {
-sendFailed("通信を確認して、もう一度お試しください。");
+chain.then(function(){
+ if(!lastResult&&Object.keys(receipts).length===groups.length&&state.completed){
+  lastResult={complete:true,receipt:state.groupReceipt,receivedPhotoCount:13};
+ }
+ if(!lastResult||!lastResult.complete||Number(lastResult.receivedPhotoCount)!==13){
+  throw new Error("当店で13枚すべての受領を確認できませんでした。「続きを送信する」から未送信分だけ送れます。");
+ }
+ state.completed=true; state.groupReceipt=lastResult.receipt; saveSubmissionState(state);
+ sending=false; sentSuccessfully=true; setSendProgress(null); setEditingLocked(false); updateStatus();
+ setSendResult("ok","送信が完了しました","受付番号："+lastResult.receipt+(groups.length>1?"（"+groups.length+"回に分けて送信）":"")+"　当店で13枚すべての受領を確認しました。5営業日以内に完成イメージをメールで送ります。");
+ toast("送信が完了しました");
+}).catch(function(err){
+ sending=false; setSendProgress(null); setEditingLocked(false); updateStatus();
+ var done=Object.keys(receipts).length;
+ sendFailed(((err&&err.message)||"通信を確認して、もう一度お試しください。")+(done?" 受領済みの"+done+"回分は保存され、次回は未送信分から再開します。":""));
 });
 }
 function copyShopEmail() {
@@ -2661,19 +2841,19 @@ else fallback();
 
 /* ---------- sample ---------- */
 function fillSample() {
-var sample = {
-kanji: "高橋 陽葵", romaji: "Himari", birthdate: "2026-04-12",
-height: "49.5", weight: "3120", height1y: "74.8", weight1y: "9200"
-};
-Object.keys(sample).forEach(function (key) {
-fields[key] = sample[key];
-$$('[data-field="' + key + '"]').forEach(function (input) { input.value = sample[key];});
-});
-updatePreview();
-updateStatus();
-toast("サンプル文字を入れました");
+sampleMode = true;
+$("#sample-banner").classList.add("show");
+updatePreview(); updateStatus();
+toast("サンプル表示中です。入力内容は変わっていません");
 $("#preview-section").scrollIntoView({ behavior: "smooth", block: "start"});
 }
+function exitSample(){
+sampleMode=false;
+$("#sample-banner").classList.remove("show");
+updatePreview(); updateStatus();
+toast("入力に戻りました");
+}
+$("#sample-exit").addEventListener("click", exitSample);
 
 /* ---------- send guide ---------- */
 $("#guide-close").addEventListener("click", closeSendGuide);
@@ -2731,7 +2911,7 @@ $("#preview-section").scrollIntoView({ behavior: "smooth", block: "start"});
 }
 });
 
-window.addEventListener("resize", function () {
+window.addEventListener("resize", function () { layoutFrames();
 if (editorKey) fitEditorFrame();
 applyAllTransforms();
 });
@@ -2780,7 +2960,7 @@ tx.onerror = function () { reject(tx.error); };
 }
 function draftSignature() {
 return JSON.stringify({ f: fields, p: photos.months.map(function (photo) {
-return photo ? [photo.name, photo.file && photo.file.size, photo.file && photo.file.lastModified, photo.zoom, photo.cx, photo.cy, photo.angle || 0] : null;
+return photo ? [photo.name, photo.file && photo.file.size, photoLastModified(photo), photo.zoom, photo.cx, photo.cy, photo.angle || 0] : null;
 }) });
 }
 function hasDraftContent() {
@@ -2788,7 +2968,7 @@ return Object.keys(fields).some(function (k) { return fields[k]; }) || photos.mo
 }
 var autosaveTimer = null;
 function scheduleAutosave() {
-if (!autosaveReady) return;
+if (!autosaveReady || sampleMode) return;
 clearTimeout(autosaveTimer);
 autosaveTimer = setTimeout(saveDraft, 500);
 }
@@ -2799,10 +2979,10 @@ if (sig === lastAutosaveSignature) return Promise.resolve();
 if (!hasDraftContent()) return idbDelete().catch(function () {});
 var now = Date.now();
 var draft = {
-version: 1, savedAt: now, expiresAt: now + DRAFT_DAYS * 24 * 60 * 60 * 1000,
+version: FRAME_VERSION, frameVersion: FRAME_VERSION, savedAt: now, expiresAt: now + DRAFT_DAYS * 24 * 60 * 60 * 1000,
 fields: Object.assign({}, fields),
 photos: photos.months.map(function (photo) {
-return photo ? { blob: photo.file, name: photo.name, type: photo.file && photo.file.type, zoom: photo.zoom, cx: photo.cx, cy: photo.cy, angle: photo.angle || 0 } : null;
+return photo ? { blob: photo.file, name: photo.name, type: photo.file && photo.file.type, size: photo.file && photo.file.size, lastModified: photoLastModified(photo), zoom: photo.zoom, cx: photo.cx, cy: photo.cy, angle: photo.angle || 0 } : null;
 })
 };
 return idbPut(draft).then(function () {
@@ -2818,11 +2998,12 @@ function restorePhoto(index, saved) {
 return new Promise(function (resolve) {
 if (!saved || !saved.blob) { resolve(); return; }
 var file = saved.blob;
-try { file = new File([saved.blob], saved.name || ("month-" + index + ".jpg"), { type: saved.type || saved.blob.type || "image/jpeg" }); } catch (e) {}
+var savedLastModified = saved.lastModified != null ? saved.lastModified : (saved.blob && saved.blob.lastModified);
+try { file = new File([saved.blob], saved.name || ("month-" + index + ".jpg"), { type: saved.type || saved.blob.type || "image/jpeg", lastModified: savedLastModified }); } catch (e) {}
 var url = URL.createObjectURL(file);
 var img = new Image();
 img.onload = function () {
-photos.months[index] = { url: url, img: img, name: saved.name || file.name, file: file, zoom: saved.zoom || 1, cx: saved.cx || 0, cy: saved.cy || 0, angle: saved.angle || 0 };
+photos.months[index] = { url: url, img: img, name: saved.name || file.name, file: file, lastModified: savedLastModified, zoom: saved.zoom || 1, cx: saved.cx || 0, cy: saved.cy || 0, angle: saved.angle || 0 };
 updateStatus();
 try { refreshPhotoUI("month-" + index); } catch (err) {}
 updateStatus();
@@ -2871,7 +3052,7 @@ updateStatus();
 try { applyAllTransforms(); } catch (err) {}
 updateStatus();
 lastAutosaveSignature = draftSignature();
-toast("前回の続きを読み込みました");
+toast(draft.frameVersion===FRAME_VERSION ? "前回の続きを読み込みました" : "前回の続きを読み込みました。写真枠を制作位置に合わせたため、写真の位置をご確認ください");
 });
 });
 $("#restart-btn").addEventListener("click", function () {
@@ -2887,11 +3068,13 @@ toast("最初から作成します");
 $("#delete-draft-btn").addEventListener("click", function () {
 if (!window.confirm("この端末に保存した続きを削除しますか？")) return;
 pendingDraft = null;
+var note=$("#autosave-note");
+if(note) note.firstChild.textContent="保存した続きを削除しました。今の画面の入力は残っていますが、再読み込みすると消えます。";
 idbDelete().catch(function () {}).then(function () {
 $("#resume-banner").classList.remove("show");
 autosaveReady = true;
 lastAutosaveSignature = draftSignature();
-toast("保存した続きを削除しました");
+toast("保存した続きを削除しました。今の画面の入力は残っています");
 });
 });
 setInterval(function () { if (autosaveReady) saveDraft(); }, 3000);
