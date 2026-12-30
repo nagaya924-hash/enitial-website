@@ -584,6 +584,21 @@ html { scroll-behavior: auto;}
 .autosave-note{font-size:12px;line-height:1.75;color:#93826d;margin-top:10px}
 .text-btn{border:0;background:transparent;color:#a34d35;font-weight:900;text-decoration:underline;text-underline-offset:3px;padding:4px}
 @media(max-width:520px){.resume-actions{grid-template-columns:1fr}.email-box button{margin-left:0}}
+
+.send-overlay{position:fixed;inset:0;z-index:120;display:none;background:rgba(59,47,35,.45);backdrop-filter:blur(2px)}
+.send-overlay.show{display:block}
+.send-sheet{position:absolute;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:#fffdf8;border:2px solid #a8b8a5;border-radius:20px;padding:20px;box-shadow:0 20px 50px rgba(59,47,35,.35);text-align:center;color:#43543e}
+.send-sheet .spinner{width:38px;height:38px;margin:0 auto 12px;border:4px solid #dbe5d7;border-top-color:#7c8d7d;border-radius:50%;animation:sendspin .8s linear infinite}
+@keyframes sendspin{to{transform:rotate(360deg)}}
+.send-sheet h2{font-size:20px;margin:0 0 6px}
+.send-stage{font-size:16px;font-weight:900;margin:6px 0}
+.send-pct{font-size:28px;font-weight:900}
+.send-sheet .bar{height:12px;background:#e6dac8;border-radius:99px;overflow:hidden;margin:12px 0}
+.send-sheet .bar i{display:block;height:100%;width:0;background:#8a9a8b;border-radius:99px;transition:width .4s}
+.send-warn{font-size:15px;font-weight:900;color:#a34d35;margin:10px 0 0}
+.send-sheet.done .spinner{display:none}
+.send-sheet.done{border-color:#7c8d7d}
+@media(min-width:821px){.send-sheet{bottom:24px}}
 .sending-locked{cursor:progress}.sending-locked input,.sending-locked textarea,.sending-locked button{opacity:.72}
 </style>
 </head>
@@ -883,6 +898,7 @@ html { scroll-behavior: auto;}
 </div>
 </div>
 
+<div class="send-overlay" id="send-overlay" role="alertdialog" aria-modal="true" aria-labelledby="send-overlay-title"><div class="send-sheet" id="send-sheet"><div class="spinner" aria-hidden="true"></div><h2 id="send-overlay-title">送信しています</h2><div class="send-stage" id="send-stage">注文データを作成中</div><div class="send-pct" id="send-pct">0%</div><div class="bar"><i id="send-overlay-bar"></i></div><p class="send-warn" id="send-warn">完了まで画面を閉じないでください</p></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="file-input" accept="image/*" hidden>
 <input type="file" id="bulk-input" accept="image/*" multiple hidden>
@@ -2088,7 +2104,7 @@ if (btn) { btn.disabled = !complete || sending || sentSuccessfully; btn.setAttri
 var consentOk = !!($("#send-consent") && $("#send-consent").checked);
 ["#send-zip-btn", "#mobile-send-btn"].forEach(function (sel) {
 var btn = $(sel);
-if (btn) { btn.disabled = !complete || !consentOk || sending || sentSuccessfully; btn.setAttribute("aria-disabled", complete && consentOk && !sending && !sentSuccessfully ? "false" : "true"); btn.textContent=sentSuccessfully?"送信済みです":(activeSubmission&&Object.keys(activeSubmission.receipts||{}).length?"続きを送信する":"当店へ送信する"); }
+if (btn) { btn.disabled = !complete || !consentOk || sending || sentSuccessfully; btn.setAttribute("aria-disabled", complete && consentOk && !sending && !sentSuccessfully ? "false" : "true"); btn.textContent=sending?"送信中…":sentSuccessfully?"送信済みです":(activeSubmission&&Object.keys(activeSubmission.receipts||{}).length?"続きを送信する":"当店へ送信する"); }
 });
 try { showFieldErrors(); } catch (err) {}
 }
@@ -2753,13 +2769,29 @@ bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
 return btoa(bin);
 });
 }
-function setSendProgress(text, pct) {
+function setSendProgress(text, pct, stage) {
 var box = $("#send-progress");
-if (!box) return;
-if (text == null) { box.classList.remove("show"); return; }
-box.classList.add("show");
-$("#send-progress-text").textContent = text;
-$("#send-progress-bar").style.width = pct + "%";
+var overlay=$("#send-overlay"), sheet=$("#send-sheet");
+if (text == null) { if(box)box.classList.remove("show"); if(overlay)overlay.classList.remove("show"); return; }
+pct=Math.max(0,Math.min(100,Math.round(pct||0)));
+if(box){box.classList.add("show");$("#send-progress-text").textContent=text;$("#send-progress-bar").style.width=pct+"%";}
+if(overlay){overlay.classList.add("show");sheet.classList.remove("done");
+$("#send-overlay-title").textContent="送信しています";
+$("#send-stage").textContent=stage||text;
+$("#send-pct").textContent=pct+"%";
+$("#send-overlay-bar").style.width=pct+"%";
+$("#send-warn").textContent="完了まで画面を閉じないでください";}
+["#send-zip-btn","#mobile-send-btn"].forEach(function(sel){var b=$(sel);if(b)b.textContent="送信中… "+pct+"%";});
+}
+function showSendComplete(receipt){
+var overlay=$("#send-overlay"),sheet=$("#send-sheet");if(!overlay)return;
+overlay.classList.add("show");sheet.classList.add("done");
+$("#send-overlay-title").textContent="送信が完了しました";
+$("#send-stage").textContent="当店で写真13枚すべての受領を確認しました";
+$("#send-pct").textContent="100%";$("#send-overlay-bar").style.width="100%";
+$("#send-warn").textContent="受付番号："+receipt+"　この画面は閉じて大丈夫です";
+setTimeout(function(){overlay.classList.remove("show");},6000);
+overlay.onclick=function(){overlay.classList.remove("show");};
 }
 function setSendResult(kind, title, detail) {
 var box = $("#send-result");
@@ -2805,24 +2837,24 @@ var snapshot={fields:Object.assign({},fields),orderNumber:normalizedOrderNumber(
  photos:photos.months.map(function(ph){return ph?{name:ph.name,size:ph.file&&ph.file.size,lastModified:photoLastModified(ph),zoom:ph.zoom,cx:ph.cx,cy:ph.cy,angle:ph.angle||0}:null;})};
 sending = true; setEditingLocked(true);
 $("#send-result").className = "send-result";
-setSendProgress("注文データを作成しています…", 15);
+setSendProgress("注文データを作成しています…", 10, "① 注文データを作成中"); updateStatus();
 var groups=plan.groups, receipts=Object.assign({},state.receipts||{}), lastResult=null;
 var chain=Promise.resolve();
 groups.forEach(function(keys,i){
  chain=chain.then(function(){
   if(receipts[String(i+1)]){
-   setSendProgress("受領済みの"+(i+1)+" / "+groups.length+"回目は送り直しません",25+Math.round(65*(i+1)/groups.length));
+   setSendProgress("受領済みの"+(i+1)+" / "+groups.length+"回目は送り直しません",15+Math.round(70*(i+1)/groups.length),"② 送信中（"+(i+1)+" / "+groups.length+"回目・受領済み）");
    return null;
   }
   if(submissionFingerprint()!==snapshot.fingerprint)throw new Error("送信中の内容が変わったため停止しました。もう一度お試しください。");
-  setSendProgress(groups.length>1?("当店へ送信しています… "+(i+1)+" / "+groups.length+"回目"):"当店へ送信しています…画面を閉じずにお待ちください", 25+Math.round(65*i/groups.length));
+  setSendProgress(groups.length>1?("当店へ送信しています… "+(i+1)+" / "+groups.length+"回目"):"当店へ送信しています…",15+Math.round(70*i/groups.length),"② 送信中（"+(i+1)+" / "+groups.length+"回目）");
   var partInfo={index:i+1,total:groups.length,submissionId:state.submissionId,photoKeys:keys,
    idempotencyKey:state.submissionId+":part-"+(i+1)+":"+simpleHash(snapshot.fingerprint+JSON.stringify(keys))};
   return buildOrderZip(keys,partInfo).then(function(order){
    if(order.blob.size>SEND_MAX_BYTES)throw new Error(keys.map(labelOf).join("、")+"の容量が大きすぎます。その写真だけ差し替えてください。");
    return postZipPart(order,partInfo,snapshot);
   }).then(function(result){
-   lastResult=result; receipts[String(i+1)]=result.partReceipt||result.receipt;
+   lastResult=result; receipts[String(i+1)]=result.partReceipt||result.receipt; setSendProgress("受領を確認しています…",15+Math.round(70*(i+1)/groups.length),"③ 受領を確認中（"+(i+1)+" / "+groups.length+"回目）");
    state.receipts=receipts; state.groupReceipt=result.receipt; state.completed=!!result.complete;
    state.expiresAt=Date.now()+14*24*60*60*1000; saveSubmissionState(state);
   });
@@ -2836,7 +2868,7 @@ chain.then(function(){
   throw new Error("当店で13枚すべての受領を確認できませんでした。「続きを送信する」から未送信分だけ送れます。");
  }
  state.completed=true; state.groupReceipt=lastResult.receipt; saveSubmissionState(state);
- sending=false; sentSuccessfully=true; setSendProgress(null); setEditingLocked(false); updateStatus();
+ sending=false; sentSuccessfully=true; setEditingLocked(false); updateStatus(); showSendComplete(lastResult.receipt);
  setSendResult("ok","送信が完了しました","受付番号："+lastResult.receipt+(groups.length>1?"（"+groups.length+"回に分けて送信）":"")+"　当店で13枚すべての受領を確認しました。5営業日以内に完成イメージをメールで送ります。");
  toast("送信が完了しました");
 }).catch(function(err){
