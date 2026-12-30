@@ -280,8 +280,27 @@ transition: transform.12s, background.15s;
 .btn-primary:hover { background: #7c8d7d;}
 .btn-secondary { background: #fffdf8; border-color: #d9c8ab; color: #6b5d4c;}
 .btn-secondary:hover { background: #faf2e2;}
-.actions-note { font-size: 12px; color: #a08b6f; line-height: 1.7; margin: 10px 2px 0;}
+.actions-note { font-size: 12.5px; color: #8a755a; line-height: 1.7; margin: 10px 2px 0; text-align: center;}
+.other-methods { grid-column: 1 / -1; margin-top: 2px;}
+.other-methods summary { list-style: none; cursor: pointer; text-align: center; font-size: 13px; font-weight: 700; color: #8a755a; padding: 10px; border-radius: 12px;}
+.other-methods summary::-webkit-details-marker { display: none;}
+.other-methods summary::after { content: " ＋";}
+.other-methods[open] summary::after { content: " －";}
+.other-methods-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px;}
 .btn-wide { grid-column: 1 / -1; min-height: 56px; font-size: 15.5px;}
+.btn:disabled { opacity: .45; }
+.send-consent { grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; background: #fffdf8; border: 1px solid #e3d5bd; border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 1.7; color: #6b5d4c; cursor: pointer; }
+.send-consent input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: #8a9a8b; }
+.send-progress { grid-column: 1 / -1; display: none; background: #edf2ea; border: 1px solid #cdd9c8; border-radius: 14px; padding: 12px 14px; font-size: 13.5px; font-weight: 700; color: #43543e; }
+.send-progress.show { display: block; }
+.send-progress .bar { height: 8px; background: #dbe5d7; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+.send-progress .bar i { display: block; height: 100%; width: 0; background: #8a9a8b; border-radius: 99px; transition: width .4s; }
+.send-result { grid-column: 1 / -1; display: none; border-radius: 14px; padding: 14px; font-size: 14px; line-height: 1.8; }
+.send-result.show { display: block; }
+.send-result.ok { background: #edf2ea; border: 1px solid #a9bfa3; color: #43543e; }
+.send-result.err { background: #fdf1ec; border: 1px solid #e0b3a3; color: #7a4636; }
+.send-result strong { display: block; font-size: 16px; }
+.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
 /* ---------- send guide (after saving) ---------- */
 .guide-overlay {
@@ -335,6 +354,7 @@ display: flex; align-items: center; flex-wrap: wrap; gap: 3px 7px;
 font-size: 13px; font-weight: 900; color: #6b5d4c; margin-bottom: 6px;
 }
 .req { font-size: 10px; font-weight: 900; color: #b07a63; background: #f7e8df; border-radius: 999px; padding: 2px 7px; white-space: nowrap; flex: none;}
+.opt { font-size: 10px; font-weight: 900; color: #8a9a8b; background: #eef2ec; border-radius: 999px; padding: 2px 7px; white-space: nowrap; flex: none;}
 .field input, .field textarea {
 width: 100%; min-height: 48px; border: 1.5px solid #e0d2ba; border-radius: 12px;
 background: #fffefa; padding: 10px 13px; font-size: 16px; color: #4b4238;
@@ -534,6 +554,29 @@ transition: opacity.22s, transform.22s; max-width: calc(100vw - 32px); text-alig
 html { scroll-behavior: auto;}
 * { transition: none!important;}
 }
+
+/* buyer-flow fixes */
+.btn:disabled,.mobile-bar button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.status-split{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.status-split div{background:#faf4e8;border:1px solid #e6dac8;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:900;color:#6b5d4c}
+.status-split span{display:block;font-size:12px;color:#93826d;margin-top:2px}
+.field-error{display:none;font-size:12.5px;line-height:1.65;color:#a34d35;font-weight:700;margin:6px 2px 0}
+.field-error.show{display:block}
+.field.is-invalid input{border-color:#c9785d;background:#fff8f3}
+.resume-banner{display:none;background:#fffdf8;border:1.5px solid #a8b8a5;border-radius:18px;padding:18px;margin:0 0 16px;box-shadow:0 6px 24px rgba(96,78,55,.08)}
+.resume-banner.show{display:block}
+.resume-banner h2{font-family:"Shippori Mincho B1",serif;font-size:18px;margin:0 0 6px}
+.resume-banner p{font-size:13px;line-height:1.75;color:#776b5d;margin:0 0 12px}
+.resume-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.email-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#faf4e8;border:1px solid #e6dac8;border-radius:12px;padding:11px 13px;margin-top:12px;font-size:13.5px}
+.email-box strong{font-size:15px;word-break:break-all}
+.email-box button{margin-left:auto;min-height:40px;border-radius:10px;border:1px solid #d9c8ab;background:#fffdf8;color:#6b5d4c;font-weight:900;padding:6px 12px}
+.send-flow{margin-top:14px;background:#fffdf8;border:1px solid #e6dac8;border-radius:14px;padding:13px 15px}
+.send-flow h3{font-size:13.5px;margin:0 0 8px;color:#6b5d4c}
+.send-flow ol{margin:0;padding-left:1.4em;font-size:12.5px;line-height:1.85;color:#776b5d}
+.autosave-note{font-size:12px;line-height:1.75;color:#93826d;margin-top:10px}
+.text-btn{border:0;background:transparent;color:#a34d35;font-weight:900;text-decoration:underline;text-underline-offset:3px;padding:4px}
+@media(max-width:520px){.resume-actions{grid-template-columns:1fr}.email-box button{margin-left:0}}
 </style>
 </head>
 <body>
@@ -541,13 +584,22 @@ html { scroll-behavior: auto;}
 
 <header class="lead">
 <h1>1歳メモリアルキャンバス 注文プレビュー</h1>
-<p>0ヶ月から1歳までのお写真13枚とお名前を入れると、1歳メモリアルキャンバスのデザインがそのままプレビューに表示されます。月齢ごとの枠に入れていくだけなので、「どれが何ヶ月か」迷いません。確認できたら、写真と入力内容をまとめて送れます。プレビューは仕上がりイメージの確認用です。</p>
+<p>お写真13枚と文字を入れると、仕上がりイメージを確認できます。入力はこの端末に自動保存されます。</p>
 <div class="steps" aria-hidden="true">
 <span class="step"><b>1</b>写真を選ぶ</span>
 <span class="step"><b>2</b>文字を入れる</span>
 <span class="step"><b>3</b>確認して送る</span>
 </div>
 </header>
+
+<section class="resume-banner" id="resume-banner" aria-label="途中保存の再開">
+<h2>前回の続きがあります</h2>
+<p id="resume-detail">この端末に保存された入力内容があります。保存期間は14日間です。</p>
+<div class="resume-actions">
+<button type="button" class="btn btn-primary" id="resume-btn">続きから再開</button>
+<button type="button" class="btn btn-secondary" id="restart-btn">最初から作成</button>
+</div>
+</section>
 
 <section class="card" aria-label="入力情報の取り扱い">
 <div class="body">
@@ -559,12 +611,13 @@ html { scroll-behavior: auto;}
 
 <section class="card order-card" aria-label="受注番号">
 <h2>受注番号を入れる</h2>
-<p class="hint">ご注文時の受注番号を入力してください。注文データに含まれ、制作の確認に使います。</p>
+<p class="hint">楽天の注文履歴、または注文確認メールに書かれた番号です。ハイフンを含めて、そのまま入力してください。</p>
 <div class="body">
 <div class="field">
 <label for="f-order-number">受注番号<span class="req">必須</span></label>
 <input id="f-order-number" data-field="orderNumber" type="text" maxlength="40" placeholder="例）123456-20261221-00000001" autocomplete="off" required aria-required="true">
-<p class="field-note">未入力のままでは、注文データを保存できません。</p>
+<p class="field-note">例）123456-20261221-00000001</p>
+<p class="field-error" id="order-error" role="alert"></p>
 </div>
 </div>
 </section>
@@ -632,6 +685,10 @@ html { scroll-behavior: auto;}
 <strong id="status-title">入力の進み具合</strong>
 <span class="count" id="status-count"></span>
 </div>
+<div class="status-split">
+<div>写真<span id="photo-status-count">0 / 13枚</span></div>
+<div>文字・受注番号<span id="text-status-count">0 / 8項目</span></div>
+</div>
 <div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
 <div class="missing-list" id="missing-list" aria-label="未入力の項目"></div>
 <div class="complete-msg">
@@ -641,24 +698,30 @@ html { scroll-behavior: auto;}
 </div>
 
 <div class="actions">
-<button type="button" class="btn btn-primary btn-wide" data-action="export-zip">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
-注文データを保存（1ファイル）
-</button>
-<button type="button" class="btn btn-secondary btn-wide" data-action="share-zip" id="share-zip-btn">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>
-送る（共有）— メールに添付して送る
-</button>
-<button type="button" class="btn btn-secondary" data-action="copy">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-入力内容をコピー
-</button>
-<button type="button" class="btn btn-secondary" data-action="download">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
-プレビュー画像を保存
-</button>
+<label class="send-consent" for="send-consent"><input type="checkbox" id="send-consent"><span>写真と入力内容を、ご注文商品の制作のため当店へ送信することに同意します。送信データは当店のGoogle Drive（非公開）に保存し、原則60日以内に削除します。</span></label>
+<input type="text" id="send-website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="button" class="btn btn-primary btn-wide" data-action="send-zip" id="send-zip-btn">当店へ送信する</button>
+<div class="send-progress" id="send-progress" role="status" aria-live="polite"><span id="send-progress-text">送信しています…</span><div class="bar"><i id="send-progress-bar"></i></div></div>
+<div class="send-result" id="send-result" role="status" aria-live="polite"></div>
+<details class="other-methods" id="other-methods">
+<summary>その他の方法（うまく送れない時）</summary>
+<div class="other-methods-grid">
+<button type="button" class="btn btn-secondary btn-wide" data-action="mail-zip" id="mail-zip-btn">メールで送る</button>
+<button type="button" class="btn btn-secondary btn-wide" data-action="share-zip" id="share-zip-btn">共有でメールに添付</button>
+<button type="button" class="btn btn-secondary" data-action="export-zip" id="export-zip-btn">保存だけする</button>
+<button type="button" class="btn btn-secondary" data-action="download">プレビュー画像を保存</button>
+<button type="button" class="btn btn-secondary btn-wide" data-action="copy">入力内容をコピー（確認用）</button>
 </div>
-<p class="actions-note">完成したら「注文データを保存」で1つのファイル（ZIP）にして送ってください。ZIPには、確認用のプレビュー画像、写真の元データ、配置・文字の入力内容が入っています。最終の制作データは当店で作成します。<strong>保存したら、ファイルの場所と送り方を画面でご案内します</strong>ので、ファイルがどこに行ったか分からなくなっても大丈夫です。「送る（共有）」を押すと共有画面が開くので、メールを選ぶとファイルが添付された状態で送れます（共有が使えない場合は、保存＋案内の形になります）。注文データはメールに添付して送ってください。「入力内容をコピー」と「プレビュー画像を保存」は、確認用です。</p>
+<div class="email-box"><span>送信先</span><strong>info@enitial.jp</strong><button type="button" data-copy-email>メールアドレスをコピー</button></div>
+</details>
+</div>
+<p class="actions-note">このボタンを押すだけで当店へ届きます。<br>メールへの添付は不要です。</p>
+<div class="send-flow"><h3>送信後の流れ</h3><ol>
+<li>当店でデータを確認します</li>
+<li>5営業日以内に完成イメージをメールで送ります</li>
+<li>お客様から「OK」とご返信ください</li>
+<li>ご返信から5営業日以内に制作・発送します</li>
+</ol></div>
 </div>
 </section>
 
@@ -668,19 +731,20 @@ html { scroll-behavior: auto;}
 <div>
 <section class="card">
 <h2><span class="num">1</span>月齢ごとのお写真を選ぶ</h2>
-<p class="hint">「まとめて写真を選ぶ」で複数枚を一度に入れられます。空いている枠に0ヶ月から順に入り、すでに入っている枠は上書きされません。入れたあとは、写真を長押し（または右上のつまみ）して別の枠へドラッグすると入れ替えできます。写真は枠いっぱいに表示されるので、ドラッグ／ピンチで位置を合わせてください。写真をタップすると大きく調整でき、左右に傾けることもできます。</p>
+<p class="hint">まとめて選ぶと、空いている枠に0ヶ月から順に入ります。写真をタップすると位置を調整できます。</p>
 <div class="body">
 <button type="button" class="btn btn-primary bulk-btn" id="bulk-btn">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5.5-5.5 3 3L17 11l3 3.5"/></svg>
 まとめて写真を選ぶ（複数枚OK）
 </button>
-<p class="bulk-sub">選んだ写真は、空いている枠に0ヶ月から順番に入ります。すでに入っている枠は上書きされません。あとから長押しドラッグで並び替えできます。</p>
+
 <div class="bulk-note" id="bulk-note" role="status" aria-live="polite"></div>
 <div class="slots-grid" id="slots-grid"></div>
 <div class="privacy-note">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-<span>選んだ写真はこの画面の中だけで表示され、どこにも送信されません。</span>
+<span>写真と入力内容は、この端末の中だけに14日間自動保存されます。送信ボタンを押すまで当店へ送られません。</span>
 </div>
+<p class="autosave-note" id="autosave-note">途中保存：この端末に14日間保存されます。<button type="button" class="text-btn" id="delete-draft-btn">保存した続きを削除</button></p>
 </div>
 </section>
 
@@ -706,21 +770,32 @@ html { scroll-behavior: auto;}
 <div class="field">
 <label for="f-mem-height">出生時の身長 <span class="unit">cm</span><span class="req">必須</span></label>
 <input id="f-mem-height" data-field="height" type="number" inputmode="decimal" step="0.1" min="0" placeholder="例）49.5">
+<p class="field-error" id="error-f-mem-height" role="alert"></p>
 </div>
 <div class="field">
 <label for="f-mem-weight">出生時の体重 <span class="unit">g</span><span class="req">必須</span></label>
 <input id="f-mem-weight" data-field="weight" type="number" inputmode="numeric" step="1" min="0" placeholder="例）3120">
+<p class="field-note">例：3.12kgの場合は3120と入力してください。</p>
+<p class="field-error" id="error-f-mem-weight" role="alert"></p>
 </div>
 <div class="field">
 <label for="f-mem-height1y">1歳時の身長 <span class="unit">cm</span><span class="req">必須</span></label>
 <input id="f-mem-height1y" data-field="height1y" type="number" inputmode="decimal" step="0.1" min="0" placeholder="例）75.0">
+<p class="field-error" id="error-f-mem-height1y" role="alert"></p>
 </div>
 <div class="field">
 <label for="f-mem-weight1y">1歳時の体重 <span class="unit">g</span><span class="req">必須</span></label>
 <input id="f-mem-weight1y" data-field="weight1y" type="number" inputmode="numeric" step="1" min="0" placeholder="例）9200">
+<p class="field-note">例：9.2kgの場合は9200と入力してください。</p>
+<p class="field-error" id="error-f-mem-weight1y" role="alert"></p>
+</div>
+<div class="field full">
+<label for="f-remarks">備考・ご要望<span class="opt">任意</span></label>
+<textarea id="f-remarks" data-field="remarks" maxlength="500" rows="3" placeholder="例）写真の位置はおまかせで大丈夫です"></textarea>
+<p class="field-note">書かなくても大丈夫です。制作のご希望があれば書いてください。</p>
 </div>
 </div>
-<p class="hint" style="margin:12px 0 0">出生時と1歳時の差（+○cm／+○g）は自動で計算されます。</p>
+<p class="hint" style="margin:12px 0 0">体重はgで入力してください。差は自動で計算されます。</p>
 <div class="sample-row">
 <button type="button" class="link-btn" data-action="sample">サンプル文字で見てみる</button>
 <span>イメージ確認用です。あとから書き換えられます。</span>
@@ -734,15 +809,15 @@ html { scroll-behavior: auto;}
 
 <footer class="page-footer">
 <p>情報の管理主体：株式会社エニシャル</p>
-<p>お問い合わせ先：ご注文時のメールへの返信でご連絡ください</p>
+<p>お問い合わせ先：info@enitial.jp（ご注文時のメールへの返信でもご連絡いただけます）</p>
 <p>利用目的：ご注文商品の制作のためにのみ使用します</p>
 </footer>
 </div>
 
 <nav class="mobile-bar" aria-label="操作">
 <button type="button" data-action="to-preview">プレビュー</button>
-<button type="button" data-action="download">画像を保存</button>
-<button type="button" class="primary" data-action="export-zip">注文データを保存</button>
+<button type="button" data-action="export-zip" id="mobile-save-btn">保存だけ</button>
+<button type="button" class="primary" data-action="send-zip" id="mobile-send-btn">当店へ送信する</button>
 </nav>
 
 <div class="editor-overlay" id="editor-overlay">
@@ -777,18 +852,22 @@ html { scroll-behavior: auto;}
 
 <div class="guide-overlay" id="guide-overlay">
 <div class="guide-sheet" role="dialog" aria-modal="true" aria-labelledby="guide-title">
-<h2 id="guide-title">保存できました。送り方のご案内</h2>
-<p class="guide-lead" id="guide-lead">注文データのファイルを保存しました。下の「送る（共有）」ボタンを押すと共有画面が開くので、メールを選んで添付して送ってください。保存したファイルから送る場合は、次の手順でお願いします。</p>
+<h2 id="guide-title">保存できました。まだ当店には届いていません</h2>
+<p class="guide-lead" id="guide-lead">下の「メールで送る」から、注文データ（ZIP）を添付して送ってください。メールを送信するまで、当店には届きません。</p>
 <div class="guide-file">ファイル名<strong id="guide-filename"></strong></div>
 <ol class="guide-steps">
-<li>保存したファイルは、iPhoneの<b>「ファイル」アプリ</b>の中の<b>「ダウンロード」</b>に入っています。ファイル名は<b>「注文データ」</b>から始まる名前です。上のファイル名と同じものを選んでください。</li>
-<li>この注文データファイルを<b>メールに添付して</b>送ってください。下の「送る（共有）」ボタンからメールを選ぶと、ファイルが添付された状態で送れます。保存したファイルから送る場合は、メール作成画面で上のファイル名のファイルを添付してください。</li>
+<li>送信先は <b>info@enitial.jp</b> です。</li>
+<li>共有が使える場合は、下のボタンからメールを選ぶとZIPが添付されます。</li>
+<li>共有が使えない場合は、保存したZIPをメール作成画面で添付してください。iPhoneは「ファイル」アプリの「ダウンロード」、Androidは「ダウンロード」フォルダをご確認ください。</li>
 </ol>
-<p class="guide-android">楽天の問い合わせでは、このファイル（ZIP）を添付できない場合があります。その場合はメールに添付して送ってください。Androidをお使いの場合は、ファイルは「ダウンロード」フォルダに入っています。</p>
+<div class="email-box"><span>送信先</span><strong>info@enitial.jp</strong><button type="button" data-copy-email>コピー</button></div>
+<div class="send-flow"><h3>送信後の流れ</h3><ol><li>当店でデータを確認</li><li>5営業日以内に完成イメージをメールで送付</li><li>お客様から「OK」と返信</li><li>ご返信から5営業日以内に制作・発送</li></ol></div>
+
 <p class="guide-missing" id="guide-missing"></p>
-<button type="button" class="btn btn-primary btn-wide guide-close" id="guide-share">
+<button type="button" class="btn btn-primary btn-wide guide-close" id="guide-mail">メールで送る</button>
+<button type="button" class="btn btn-secondary btn-wide guide-close" id="guide-share">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>
-送る（共有）
+送る（共有）で添付
 </button>
 <button type="button" class="btn btn-secondary guide-close" id="guide-close">閉じる</button>
 </div>
@@ -816,11 +895,21 @@ var i = designIndex(id);
 return DESIGNS[i].name;
 }
 var photos = { months: new Array(13).fill(null)};
-var fields = { orderNumber:"", kanji:"", romaji:"", birthdate:"", height:"", weight:"", height1y:"", weight1y:""};
+var fields = { orderNumber:"", kanji:"", romaji:"", birthdate:"", height:"", weight:"", height1y:"", weight1y:"", remarks:""};
 var pickTarget = null; // month index
 var editorKey = null;
 var suppressClickUntil = 0;
 var reorder = null;
+var SHOP_EMAIL = "info@enitial.jp";
+var SEND_ENDPOINT = "https://script.google.com/macros/s/AKfycbwpH0V31o8awO71JIrHPhCLjWXa8nANcsnSWrz681pz8SWxXwvJTCFUvZ4pF8lhdE_IMQ/exec";
+var SEND_MAX_BYTES = 35 * 1024 * 1024;
+var pageStartedAt = Date.now();
+var sending = false;
+var DRAFT_DAYS = 14;
+var autosaveReady = false;
+var pendingDraft = null;
+var lastAutosaveSignature = "";
+var confirmedWarningSignature = "";
 
 var $ = function (s, r) { return (r || document).querySelector(s);};
 var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s));};
@@ -1028,9 +1117,13 @@ img.onload = function () {
 var old = photoOf(key);
 if (old) URL.revokeObjectURL(old.url);
 setPhoto(key, { url: url, img: img, name: file.name, file: file, zoom: 1, cx: 0, cy: 0, angle: 0 });
+updateStatus();
+try {
 photoOf(key).zoom = minZoom(key); // start frame-filling (cover)
 refreshPhotoUI(key);
+} catch (err) {}
 updateStatus();
+scheduleAutosave();
 if (!silent) toast(labelOf(key) + "を入れました。枠いっぱいに表示しています。ドラッグ／ピンチで位置を合わせてください");
 resolve(true);
 };
@@ -1106,6 +1199,9 @@ updateStatus();
 toast(excess > 0
 ? added + "枚入れました。" + excess + "枚は枠に入りませんでした"
 : added + "枚の写真を入れました");
+}).catch(function () {
+updateStatus();
+scheduleAutosave();
 });
 }
 $("#bulk-btn").addEventListener("click", function () {
@@ -1348,8 +1444,9 @@ var key = del.getAttribute("data-delete");
 var old = photoOf(key);
 if (old) URL.revokeObjectURL(old.url);
 setPhoto(key, null);
-refreshPhotoUI(key);
+try { refreshPhotoUI(key); } catch (err) {}
 updateStatus();
+scheduleAutosave();
 toast(labelOf(key) + "を削除しました");
 return;
 }
@@ -1455,9 +1552,10 @@ var a = photoOf(state.sourceKey);
 var b = photoOf(state.targetKey);
 setPhoto(state.sourceKey, b);
 setPhoto(state.targetKey, a);
-refreshPhotoUI(state.sourceKey);
-refreshPhotoUI(state.targetKey);
+try { refreshPhotoUI(state.sourceKey); } catch (err) {}
+try { refreshPhotoUI(state.targetKey); } catch (err) {}
 updateStatus();
+scheduleAutosave();
 toast(b
 ? labelOf(state.sourceKey) + "と" + labelOf(state.targetKey) + "を入れ替えました"
 : labelOf(state.sourceKey) + "を" + labelOf(state.targetKey) + "へ移動しました");
@@ -1685,48 +1783,145 @@ updateCharGuides();
 $$("[data-field]").forEach(function (input) {
 input.addEventListener("input", function () {
 var key = input.getAttribute("data-field");
-fields[key] = input.value.trim();
+fields[key] = key === "remarks" ? input.value : input.value.trim();
 $$('[data-field="' + key + '"]').forEach(function (other) {
 if (other!== input) other.value = input.value;
 });
 updatePreview();
 updateStatus();
+scheduleAutosave();
 });
 });
 
 /* ---------- status / missing ---------- */
-function requirements() {
-var reqs = [];
-reqs.push({ label: "受注番号", done:!!fields.orderNumber, target: "#f-order-number"});
-MONTHS.forEach(function (label, i) {
-reqs.push({ label: label + "の写真", done:!!photos.months[i], target: '[data-slot="month-' + i + '"]'});
+
+function normalizedOrderNumber() {
+return (fields.orderNumber || "").replace(/[\s\u3000]/g, "");
+}
+function validOrderNumber() {
+return /^\d{4,6}-\d{8}-\d{6,10}$/.test(normalizedOrderNumber());
+}
+function numValue(key) {
+if (fields[key] === "" || fields[key] == null) return null;
+var n = Number(fields[key]);
+return isNaN(n) ? null : n;
+}
+function fieldValidation() {
+var errors = {};
+var warnings = [];
+if (fields.orderNumber && !validOrderNumber()) {
+errors.orderNumber = "受注番号が不完全です。楽天の注文履歴または注文確認メールの番号を、ハイフンを含めてそのまま入力してください。";
+}
+if (fields.birthdate) {
+var bd = new Date(fields.birthdate + "T00:00:00");
+if (isNaN(bd.getTime()) || bd > new Date()) errors.birthdate = "生年月日をご確認ください。";
+}
+var ranges = {
+height: [30, 65, "出生時の身長は30〜65cmの範囲でご確認ください。"],
+height1y: [55, 95, "1歳時の身長は55〜95cmの範囲でご確認ください。"],
+weight: [800, 6500, "出生時の体重はgで入力してください。例：3.12kgの場合は3120です。"],
+weight1y: [4500, 18000, "1歳時の体重はgで入力してください。例：9.2kgの場合は9200です。"]
+};
+Object.keys(ranges).forEach(function (key) {
+var n = numValue(key);
+if (fields[key] !== "" && (n === null || n < ranges[key][0] || n > ranges[key][1])) {
+errors[key] = ranges[key][2];
+if ((key === "weight" || key === "weight1y") && n !== null && n > 0 && n < 100) {
+errors[key] = "kgの数字になっていませんか。例：9.2kgの場合は9200と入力してください。";
+}
+}
 });
-reqs.push({ label: "お名前（漢字）", done:!!fields.kanji, target: "#f-mem-kanji"});
-reqs.push({ label: "お名前（ローマ字）", done:!!fields.romaji, target: "#f-mem-romaji"});
-reqs.push({ label: "生年月日", done:!!fields.birthdate, target: "#f-mem-birthdate"});
-reqs.push({ label: "出生時の身長", done: fields.height!== "", target: "#f-mem-height"});
-reqs.push({ label: "出生時の体重", done: fields.weight!== "", target: "#f-mem-weight"});
-reqs.push({ label: "1歳時の身長", done: fields.height1y!== "", target: "#f-mem-height1y"});
-reqs.push({ label: "1歳時の体重", done: fields.weight1y!== "", target: "#f-mem-weight1y"});
+var h0 = numValue("height"), h1 = numValue("height1y");
+var w0 = numValue("weight"), w1 = numValue("weight1y");
+if (!errors.height && !errors.height1y && h0 !== null && h1 !== null && h1 <= h0) {
+warnings.push("1歳時の身長が出生時以下になっています。数値が合っているかご確認ください。");
+}
+if (!errors.weight && !errors.weight1y && w0 !== null && w1 !== null && w1 <= w0) {
+warnings.push("1歳時の体重が出生時以下になっています。数値が合っているかご確認ください。");
+}
+return { errors: errors, warnings: warnings };
+}
+function requirements() {
+var v = fieldValidation();
+var reqs = [];
+reqs.push({ label: "受注番号", done: validOrderNumber(), target: "#f-order-number", group: "text" });
+MONTHS.forEach(function (label, i) {
+reqs.push({ label: label + "の写真", done: !!photos.months[i], target: '[data-slot="month-' + i + '"]', group: "photo" });
+});
+reqs.push({ label: "お名前（漢字）", done: !!fields.kanji, target: "#f-mem-kanji", group: "text" });
+reqs.push({ label: "お名前（ローマ字）", done: !!fields.romaji, target: "#f-mem-romaji", group: "text" });
+reqs.push({ label: "生年月日", done: !!fields.birthdate && !v.errors.birthdate, target: "#f-mem-birthdate", group: "text" });
+reqs.push({ label: "出生時の身長", done: fields.height !== "" && !v.errors.height, target: "#f-mem-height", group: "text" });
+reqs.push({ label: "出生時の体重", done: fields.weight !== "" && !v.errors.weight, target: "#f-mem-weight", group: "text" });
+reqs.push({ label: "1歳時の身長", done: fields.height1y !== "" && !v.errors.height1y, target: "#f-mem-height1y", group: "text" });
+reqs.push({ label: "1歳時の体重", done: fields.weight1y !== "" && !v.errors.weight1y, target: "#f-mem-weight1y", group: "text" });
 return reqs;
 }
+function showFieldErrors() {
+var v = fieldValidation();
+var map = { orderNumber: ["#order-error", "#f-order-number"], height: ["#error-f-mem-height", "#f-mem-height"], weight: ["#error-f-mem-weight", "#f-mem-weight"], height1y: ["#error-f-mem-height1y", "#f-mem-height1y"], weight1y: ["#error-f-mem-weight1y", "#f-mem-weight1y"] };
+Object.keys(map).forEach(function (key) {
+var el = $(map[key][0]), input = $(map[key][1]);
+if (el) { el.textContent = v.errors[key] || ""; el.classList.toggle("show", !!v.errors[key]); }
+if (input && input.closest(".field")) input.closest(".field").classList.toggle("is-invalid", !!v.errors[key]);
+if (input) input.setAttribute("aria-invalid", v.errors[key] ? "true" : "false");
+});
+return v;
+}
+function validateBeforeSend() {
+var reqs = requirements();
+var missing = reqs.filter(function (r) { return !r.done; });
+var v = showFieldErrors();
+updateStatus();
+if (missing.length) {
+toast("未入力・要確認の項目があります。表示された項目をタップしてください");
+var el = $(missing[0].target);
+if (el) {
+el.scrollIntoView({ behavior: "smooth", block: "center" });
+if (el.tagName === "INPUT") setTimeout(function () { el.focus({ preventScroll: true }); }, 450);
+}
+return false;
+}
+if (v.warnings.length) {
+var sig = v.warnings.join("|") + "|" + fields.height + "|" + fields.height1y + "|" + fields.weight + "|" + fields.weight1y;
+if (confirmedWarningSignature !== sig) {
+if (!window.confirm(v.warnings.join("\n") + "\n\nこの内容で進めてよいですか？")) return false;
+confirmedWarningSignature = sig;
+}
+}
+return true;
+}
+
 
 function updateStatus() {
 var reqs = requirements();
-var done = reqs.filter(function (r) { return r.done;}).length;
-var missing = reqs.filter(function (r) { return!r.done;});
+var done = reqs.filter(function (r) { return r.done; }).length;
+var missing = reqs.filter(function (r) { return !r.done; });
 var pct = Math.round(done / reqs.length * 100);
-
-$("#status-count").textContent = done + " / " + reqs.length + " 完了（" + pct + "%）";
+var photoReqs = reqs.filter(function (r) { return r.group === "photo"; });
+var textReqs = reqs.filter(function (r) { return r.group === "text"; });
+var photoDone = photoReqs.filter(function (r) { return r.done; }).length;
+var textDone = textReqs.filter(function (r) { return r.done; }).length;
+$("#status-count").textContent = missing.length === 0 ? "すべて入力できました" : "未入力の項目をタップすると移動できます";
+$("#photo-status-count").textContent = photoDone + " / 13枚";
+$("#text-status-count").textContent = textDone + " / 8項目";
 $("#progress-bar").style.width = pct + "%";
 $("#status").classList.toggle("done", missing.length === 0);
-$("#status-title").textContent = missing.length === 0
-? "入力の進み具合"
-: "あと" + missing.length + "件で完成です（タップでその場所へ）";
-
+$("#status-title").textContent = "入力の進み具合";
 $("#missing-list").innerHTML = missing.map(function (r) {
-return '<button type="button" class="missing-chip" data-goto="' + r.target + '">' + r.label + ' ・未入力</button>';
+return '<button type="button" class="missing-chip" data-goto="' + r.target + '">' + r.label + ' ・未入力／要確認</button>';
 }).join("");
+var complete = missing.length === 0;
+["#mail-zip-btn", "#share-zip-btn", "#export-zip-btn", "#mobile-save-btn"].forEach(function (sel) {
+var btn = $(sel);
+if (btn) { btn.disabled = !complete || sending; btn.setAttribute("aria-disabled", complete && !sending ? "false" : "true"); }
+});
+var consentOk = !!($("#send-consent") && $("#send-consent").checked);
+["#send-zip-btn", "#mobile-send-btn"].forEach(function (sel) {
+var btn = $(sel);
+if (btn) { btn.disabled = !complete || !consentOk || sending; btn.setAttribute("aria-disabled", complete && consentOk && !sending ? "false" : "true"); }
+});
+try { showFieldErrors(); } catch (err) {}
 }
 
 document.addEventListener("click", function (e) {
@@ -1754,6 +1949,7 @@ lines.push("1歳時の身長：" + (fields.height1y!== ""? fields.height1y + "cm
 lines.push("1歳時の体重：" + (fields.weight1y!== ""? fmtWeight(fields.weight1y) + "g": "未入力"));
 if (growthHeight().diff) lines.push("身長の差：" + growthHeight().diff);
 if (growthWeight().diff) lines.push("体重の差：" + growthWeight().diff);
+lines.push("備考・ご要望：" + (fields.remarks.trim() ? "\n" + fields.remarks.trim() : "なし"));
 lines.push("お写真：");
 MONTHS.forEach(function (label, i) {
 lines.push("　" + label + "：" + (photos.months[i]? "選択済み": "未選択") + (photos.months[i] && photos.months[i].angle ? "（傾き " + photos.months[i].angle + "度）" : ""));
@@ -2201,16 +2397,12 @@ if (!canShareFile(file)) return Promise.reject(new Error("share-unsupported"));
 return navigator.share({
 files: [file],
 title: "注文データ",
-text: "1歳メモリアルキャンバスの注文データです。添付ファイルをご確認ください。"
+text: "送信先：" + SHOP_EMAIL + "\n受注番号：" + normalizedOrderNumber() + "\n1歳メモリアルキャンバスの注文データです。添付ファイルをご確認ください。" + (fields.remarks.trim() ? "\n\n備考・ご要望：\n" + fields.remarks.trim() : "")
 });
 }
 function showSendGuide(filename, missing, saved) {
-$("#guide-title").textContent = saved === false
-? "送り方のご案内"
-: "保存できました。送り方のご案内";
-$("#guide-lead").textContent = saved === false
-? "下の「送る（共有）」ボタンを押すと共有画面が開くので、メールを選んで添付して送ってください。ファイルを保存してから送る場合は、「注文データを保存」を押して、次の手順でお願いします。"
-: "注文データのファイルを保存しました。下の「送る（共有）」ボタンを押すと共有画面が開くので、メールを選んで添付して送ってください。保存したファイルから送る場合は、次の手順でお願いします。";
+$("#guide-title").textContent = "保存できました。まだ当店には届いていません";
+$("#guide-lead").textContent = "下の「メールで送る」から、注文データ（ZIP）を添付して送ってください。メールを送信するまで、当店には届きません。";
 $("#guide-filename").textContent = filename;
 var miss = $("#guide-missing");
 if (missing > 0) {
@@ -2225,9 +2417,10 @@ var probe = lastOrderFile
 ? new File([lastOrderFile.blob], lastOrderFile.filename, { type: "application/zip" })
 : null;
 shareBtn.style.display = probe && canShareFile(probe) ? "" : "none";
+$("#guide-mail").style.display = "";
 $("#guide-overlay").classList.add("open");
 $("#guide-overlay").scrollTop = 0;
-(shareBtn.style.display === "none" ? $("#guide-close") : shareBtn).focus({ preventScroll: true });
+$("#guide-mail").focus({ preventScroll: true });
 }
 function closeSendGuide() {
 $("#guide-overlay").classList.remove("open");
@@ -2235,20 +2428,8 @@ $("#guide-overlay").classList.remove("open");
 
 /* -> Promise<{ blob, filename, missing }> or null when nothing to save yet */
 function buildOrderZip() {
-if (!fields.orderNumber) {
-toast("受注番号を入力してください。未入力では注文データを保存できません");
-var orderInput = $("#f-order-number");
-if (orderInput) {
-orderInput.scrollIntoView({ behavior: "smooth", block: "center"});
-setTimeout(function () { orderInput.focus({ preventScroll: true});}, 450);
-}
-return null;
-}
+if (!validateBeforeSend()) return null;
 var present = ALL_KEYS.filter(function (key) { return photoOf(key); });
-if (present.length === 0 && !fields.kanji) {
-toast("写真やお名前を入れてから保存してください");
-return null;
-}
 toast("注文データを作成しています…");
 var size = previewSize();
 var namePart = fields.kanji ? "_" + fields.kanji.replace(/[\s\/\\:*?"<>|]+/g, "") : "";
@@ -2282,11 +2463,13 @@ description: DESIGNS[designIndex(memDesign)].sub
 },
 canvas: "F3 220x273mm (portrait)",
 orderNumber: fields.orderNumber,
+remarks: fields.remarks.trim(),
 fields: {
 orderNumber: fields.orderNumber,
 kanji: fields.kanji, romaji: fields.romaji, birthdate: fields.birthdate,
 height: fields.height, weight: fields.weight,
-height1y: fields.height1y, weight1y: fields.weight1y
+height1y: fields.height1y, weight1y: fields.weight1y,
+remarks: fields.remarks.trim()
 },
 photos: photoEntries
 };
@@ -2343,6 +2526,137 @@ saveAndGuide(order);
 }).catch(function () { toast("注文データを作れませんでした"); });
 }
 
+
+function mailtoUrl() {
+var subject = "1歳メモリアルキャンバス 注文データ（受注番号：" + normalizedOrderNumber() + "）";
+var body = "株式会社エニシャル 御中\n\n1歳メモリアルキャンバスの注文データを送ります。\n受注番号：" + normalizedOrderNumber() + (fields.remarks.trim() ? "\n\n備考・ご要望：\n" + fields.remarks.trim() : "") + "\n\n※注文データ（ZIP）をこのメールに添付してください。\n";
+return "mailto:" + SHOP_EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+}
+function mailZip() {
+var job = buildOrderZip();
+if (!job) return;
+job.then(function (order) {
+lastOrderFile = { blob: order.blob, filename: order.filename };
+var file = new File([order.blob], order.filename, { type: "application/zip" });
+if (canShareFile(file)) {
+return shareOrderFile(order.blob, order.filename).then(function () {
+showSendGuide(order.filename, order.missing, false);
+toast("メールを選んで送信してください。まだ当店には届いていません");
+}, function (err) {
+if (err && err.name === "AbortError") { showSendGuide(order.filename, order.missing, false); return; }
+downloadBlob(order.blob, order.filename);
+showSendGuide(order.filename, order.missing, true);
+window.location.href = mailtoUrl();
+});
+}
+downloadBlob(order.blob, order.filename);
+showSendGuide(order.filename, order.missing, true);
+window.location.href = mailtoUrl();
+}).catch(function () { toast("注文データを作れませんでした"); });
+}
+function blobToBase64(blob) {
+return blob.arrayBuffer().then(function (buf) {
+var bytes = new Uint8Array(buf);
+var bin = "";
+var chunk = 0x8000;
+for (var i = 0; i < bytes.length; i += chunk) {
+bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+}
+return btoa(bin);
+});
+}
+function setSendProgress(text, pct) {
+var box = $("#send-progress");
+if (!box) return;
+if (text == null) { box.classList.remove("show"); return; }
+box.classList.add("show");
+$("#send-progress-text").textContent = text;
+$("#send-progress-bar").style.width = pct + "%";
+}
+function setSendResult(kind, title, detail) {
+var box = $("#send-result");
+if (!box) return;
+box.className = "send-result show " + kind;
+box.innerHTML = "";
+var strong = document.createElement("strong");
+strong.textContent = title;
+box.appendChild(strong);
+if (detail) box.appendChild(document.createTextNode(detail));
+box.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function sendFailed(message) {
+sending = false;
+setSendProgress(null);
+updateStatus();
+setSendResult("err", "送信できませんでした", message + " 下の「その他の方法」から、メールでも送れます。");
+var other = $("#other-methods");
+if (other) other.open = true;
+}
+function sendZipDirect() {
+if (sending) return;
+if (!($("#send-consent") && $("#send-consent").checked)) {
+toast("同意にチェックしてください");
+var c = $("#send-consent");
+if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.focus({ preventScroll: true }); }
+return;
+}
+var job = buildOrderZip();
+if (!job) return;
+sending = true;
+updateStatus();
+$("#send-result").className = "send-result";
+setSendProgress("注文データを作成しています…", 25);
+job.then(function (order) {
+lastOrderFile = { blob: order.blob, filename: order.filename };
+if (order.blob.size > SEND_MAX_BYTES) {
+sendFailed("データが大きすぎます（35MBまで）。");
+return null;
+}
+setSendProgress("当店へ送信しています…画面を閉じずにお待ちください", 60);
+return blobToBase64(order.blob).then(function (base64) {
+var payload = {
+orderNumber: normalizedOrderNumber(),
+base64: base64,
+consent: true,
+honeypot: ($("#send-website") || {}).value || "",
+startedAt: pageStartedAt
+};
+return fetch(SEND_ENDPOINT, {
+method: "POST",
+headers: { "Content-Type": "text/plain;charset=utf-8" },
+body: JSON.stringify(payload)
+});
+}).then(function (res) {
+setSendProgress("受付を確認しています…", 90);
+return res.json();
+}).then(function (result) {
+if (!result || !result.ok || !result.receipt) {
+sendFailed((result && result.error) || "時間をおいて、もう一度お試しください。");
+return;
+}
+sending = false;
+setSendProgress(null);
+updateStatus();
+setSendResult("ok", "送信が完了しました", "受付番号：" + result.receipt + "　当店でデータを確認し、5営業日以内に完成イメージをメールで送ります。");
+toast("送信が完了しました（受付番号：" + result.receipt + "）");
+});
+}).catch(function () {
+sendFailed("通信を確認して、もう一度お試しください。");
+});
+}
+function copyShopEmail() {
+function done() { toast("メールアドレスをコピーしました：" + SHOP_EMAIL); }
+function fallback() {
+var ta = document.createElement("textarea");
+ta.value = SHOP_EMAIL; ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta); ta.select();
+try { document.execCommand("copy"); done(); } catch (e) { toast(SHOP_EMAIL); }
+document.body.removeChild(ta);
+}
+if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(SHOP_EMAIL).then(done, fallback);
+else fallback();
+}
+
 /* -> Promise<Map<name, Blob>> ; supports stored + deflate entries */
 
 /* ---------- sample ---------- */
@@ -2372,12 +2686,33 @@ if (e.key === "Escape" && $("#guide-overlay").classList.contains("open")) closeS
 $("#guide-share").addEventListener("click", function () {
 if (!lastOrderFile) return;
 shareOrderFile(lastOrderFile.blob, lastOrderFile.filename).then(function () {
-toast("共有画面でメールを選んで送ってください");
+toast("共有画面でメールを選んで送信してください。まだ当店には届いていません");
 }, function (err) {
 if (err && err.name === "AbortError") return;
-toast("共有が使えませんでした。保存したファイルをメールに添付して送ってください");
+toast("共有が使えませんでした。保存したZIPをメールに添付して送ってください");
 });
 });
+$("#guide-mail").addEventListener("click", function () {
+if (!lastOrderFile) return;
+var file = new File([lastOrderFile.blob], lastOrderFile.filename, { type: "application/zip" });
+if (canShareFile(file)) {
+shareOrderFile(lastOrderFile.blob, lastOrderFile.filename).then(function () {
+toast("メールを選んで送信してください。まだ当店には届いていません");
+}, function (err) {
+if (err && err.name === "AbortError") return;
+window.location.href = mailtoUrl();
+});
+} else {
+window.location.href = mailtoUrl();
+toast("メールに保存したZIPを添付して送信してください");
+}
+});
+document.addEventListener("click", function (e) {
+if (e.target.closest("[data-copy-email]")) copyShopEmail();
+});
+
+var consentBox = $("#send-consent");
+if (consentBox) consentBox.addEventListener("change", updateStatus);
 
 /* ---------- actions ---------- */
 document.addEventListener("click", function (e) {
@@ -2388,6 +2723,8 @@ if (action === "copy") doCopy();
 else if (action === "download") doDownload();
 else if (action === "export-zip") exportZip();
 else if (action === "share-zip") shareZip();
+else if (action === "mail-zip") mailZip();
+else if (action === "send-zip") sendZipDirect();
 else if (action === "sample") fillSample();
 else if (action === "to-preview") {
 $("#preview-section").scrollIntoView({ behavior: "smooth", block: "start"});
@@ -2399,8 +2736,176 @@ if (editorKey) fitEditorFrame();
 applyAllTransforms();
 });
 
+
+/* ---------- autosave (IndexedDB, this device only, 14 days) ---------- */
+function idbOpen() {
+return new Promise(function (resolve, reject) {
+if (!window.indexedDB) { reject(new Error("no-idb")); return; }
+var req = indexedDB.open("enitial-memorial-order", 1);
+req.onupgradeneeded = function () { req.result.createObjectStore("draft"); };
+req.onsuccess = function () { resolve(req.result); };
+req.onerror = function () { reject(req.error); };
+});
+}
+function idbGet() {
+return idbOpen().then(function (db) {
+return new Promise(function (resolve, reject) {
+var tx = db.transaction("draft", "readonly");
+var req = tx.objectStore("draft").get("current");
+req.onsuccess = function () { resolve(req.result || null); };
+req.onerror = function () { reject(req.error); };
+tx.oncomplete = function () { db.close(); };
+});
+});
+}
+function idbPut(value) {
+return idbOpen().then(function (db) {
+return new Promise(function (resolve, reject) {
+var tx = db.transaction("draft", "readwrite");
+tx.objectStore("draft").put(value, "current");
+tx.oncomplete = function () { db.close(); resolve(); };
+tx.onerror = function () { reject(tx.error); };
+});
+});
+}
+function idbDelete() {
+return idbOpen().then(function (db) {
+return new Promise(function (resolve, reject) {
+var tx = db.transaction("draft", "readwrite");
+tx.objectStore("draft").delete("current");
+tx.oncomplete = function () { db.close(); resolve(); };
+tx.onerror = function () { reject(tx.error); };
+});
+});
+}
+function draftSignature() {
+return JSON.stringify({ f: fields, p: photos.months.map(function (photo) {
+return photo ? [photo.name, photo.file && photo.file.size, photo.file && photo.file.lastModified, photo.zoom, photo.cx, photo.cy, photo.angle || 0] : null;
+}) });
+}
+function hasDraftContent() {
+return Object.keys(fields).some(function (k) { return fields[k]; }) || photos.months.some(Boolean);
+}
+var autosaveTimer = null;
+function scheduleAutosave() {
+if (!autosaveReady) return;
+clearTimeout(autosaveTimer);
+autosaveTimer = setTimeout(saveDraft, 500);
+}
+function saveDraft() {
+if (!autosaveReady) return Promise.resolve();
+var sig = draftSignature();
+if (sig === lastAutosaveSignature) return Promise.resolve();
+if (!hasDraftContent()) return idbDelete().catch(function () {});
+var now = Date.now();
+var draft = {
+version: 1, savedAt: now, expiresAt: now + DRAFT_DAYS * 24 * 60 * 60 * 1000,
+fields: Object.assign({}, fields),
+photos: photos.months.map(function (photo) {
+return photo ? { blob: photo.file, name: photo.name, type: photo.file && photo.file.type, zoom: photo.zoom, cx: photo.cx, cy: photo.cy, angle: photo.angle || 0 } : null;
+})
+};
+return idbPut(draft).then(function () {
+lastAutosaveSignature = sig;
+var note = $("#autosave-note");
+if (note) note.firstChild.textContent = "途中保存：この端末に14日間保存されます（保存済み）。";
+}).catch(function () {
+var note = $("#autosave-note");
+if (note) note.firstChild.textContent = "途中保存ができませんでした。ページを閉じると入力が消える場合があります。";
+});
+}
+function restorePhoto(index, saved) {
+return new Promise(function (resolve) {
+if (!saved || !saved.blob) { resolve(); return; }
+var file = saved.blob;
+try { file = new File([saved.blob], saved.name || ("month-" + index + ".jpg"), { type: saved.type || saved.blob.type || "image/jpeg" }); } catch (e) {}
+var url = URL.createObjectURL(file);
+var img = new Image();
+img.onload = function () {
+photos.months[index] = { url: url, img: img, name: saved.name || file.name, file: file, zoom: saved.zoom || 1, cx: saved.cx || 0, cy: saved.cy || 0, angle: saved.angle || 0 };
+updateStatus();
+try { refreshPhotoUI("month-" + index); } catch (err) {}
+updateStatus();
+resolve();
+};
+img.onerror = function () { URL.revokeObjectURL(url); updateStatus(); resolve(); };
+img.src = url;
+});
+}
+function clearCurrent() {
+Object.keys(fields).forEach(function (k) { fields[k] = ""; });
+$$("[data-field]").forEach(function (input) { input.value = ""; });
+photos.months.forEach(function (photo, i) {
+if (photo) URL.revokeObjectURL(photo.url);
+photos.months[i] = null;
+refreshPhotoUI("month-" + i);
+});
+updatePreview(); updateStatus();
+}
+function initAutosave() {
+idbGet().then(function (draft) {
+if (draft && draft.expiresAt && draft.expiresAt < Date.now()) {
+return idbDelete().then(function () { autosaveReady = true; });
+}
+var has = draft && ((draft.fields && Object.keys(draft.fields).some(function (k) { return draft.fields[k]; })) || (draft.photos && draft.photos.some(Boolean)));
+if (has) {
+pendingDraft = draft;
+var when = draft.savedAt ? new Date(draft.savedAt).toLocaleString("ja-JP") : "";
+$("#resume-detail").textContent = "この端末に保存された入力内容があります" + (when ? "（" + when + "）" : "") + "。保存期間は14日間です。";
+$("#resume-banner").classList.add("show");
+} else {
+autosaveReady = true;
+}
+}).catch(function () { autosaveReady = true; });
+}
+$("#resume-btn").addEventListener("click", function () {
+if (!pendingDraft) return;
+var draft = pendingDraft; pendingDraft = null;
+Object.keys(fields).forEach(function (k) { fields[k] = (draft.fields && draft.fields[k]) || ""; });
+$$("[data-field]").forEach(function (input) { input.value = fields[input.getAttribute("data-field")] || ""; });
+Promise.all((draft.photos || []).map(function (saved, i) { return restorePhoto(i, saved); })).catch(function () {}).then(function () {
+$("#resume-banner").classList.remove("show");
+autosaveReady = true;
+try { updatePreview(); } catch (err) {}
+updateStatus();
+try { applyAllTransforms(); } catch (err) {}
+updateStatus();
+lastAutosaveSignature = draftSignature();
+toast("前回の続きを読み込みました");
+});
+});
+$("#restart-btn").addEventListener("click", function () {
+pendingDraft = null;
+idbDelete().catch(function () {}).then(function () {
+clearCurrent();
+$("#resume-banner").classList.remove("show");
+autosaveReady = true;
+lastAutosaveSignature = draftSignature();
+toast("最初から作成します");
+});
+});
+$("#delete-draft-btn").addEventListener("click", function () {
+if (!window.confirm("この端末に保存した続きを削除しますか？")) return;
+pendingDraft = null;
+idbDelete().catch(function () {}).then(function () {
+$("#resume-banner").classList.remove("show");
+autosaveReady = true;
+lastAutosaveSignature = draftSignature();
+toast("保存した続きを削除しました");
+});
+});
+setInterval(function () { if (autosaveReady) saveDraft(); }, 3000);
+var lastStatusSignature = "";
+setInterval(function () {
+var sig = requirements().map(function (r) { return r.done ? "1" : "0"; }).join("");
+if (sig !== lastStatusSignature) { lastStatusSignature = sig; updateStatus(); }
+}, 700);
+document.addEventListener("visibilitychange", function () { if (document.hidden) saveDraft(); });
+window.addEventListener("pagehide", function () { saveDraft(); });
+
 updatePreview();
 updateStatus();
+initAutosave();
 if (document.fonts && document.fonts.ready) {
 document.fonts.ready.then(function () { updatePreview(); }, function () {});
 }
