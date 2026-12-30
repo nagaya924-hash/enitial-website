@@ -282,15 +282,6 @@ transition: transform.12s, background.15s;
 .btn-secondary:hover { background: #faf2e2;}
 .actions-note { font-size: 12px; color: #a08b6f; line-height: 1.7; margin: 10px 2px 0;}
 .btn-wide { grid-column: 1 / -1; min-height: 56px; font-size: 15.5px;}
-.seller-box {
-margin-top: 16px; border: 1.5px dashed #cbb894; border-radius: 14px;
-background: #fdf8ec; padding: 14px;
-}
-.seller-box h3 { margin: 0 0 4px; font-size: 13.5px; color: #6b5d4c;}
-.seller-box p { margin: 0 0 12px; font-size: 12px; line-height: 1.7; color: #93826d;}
-.seller-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px;}
-.seller-btns .btn { min-height: 48px; font-size: 13.5px;}
-@media (max-width: 420px) { .seller-btns { grid-template-columns: 1fr;} }
 
 /* ---------- send guide (after saving) ---------- */
 .guide-overlay {
@@ -550,7 +541,7 @@ html { scroll-behavior: auto;}
 
 <header class="lead">
 <h1>1歳メモリアルキャンバス 注文プレビュー</h1>
-<p>0ヶ月から1歳までのお写真13枚とお名前を入れると、1歳メモリアルキャンバスのデザインがそのままプレビューに表示されます。月齢ごとの枠に入れていくだけなので、「どれが何ヶ月か」迷いません。確認できたら、そのまま印刷できる高画質データとして送れます。</p>
+<p>0ヶ月から1歳までのお写真13枚とお名前を入れると、1歳メモリアルキャンバスのデザインがそのままプレビューに表示されます。月齢ごとの枠に入れていくだけなので、「どれが何ヶ月か」迷いません。確認できたら、写真と入力内容をまとめて送れます。プレビューは仕上がりイメージの確認用です。</p>
 <div class="steps" aria-hidden="true">
 <span class="step"><b>1</b>写真を選ぶ</span>
 <span class="step"><b>2</b>文字を入れる</span>
@@ -568,12 +559,12 @@ html { scroll-behavior: auto;}
 
 <section class="card order-card" aria-label="受注番号">
 <h2>受注番号を入れる</h2>
-<p class="hint">ご注文時の受注番号を入力してください。入稿データに含まれ、制作の確認に使います。</p>
+<p class="hint">ご注文時の受注番号を入力してください。注文データに含まれ、制作の確認に使います。</p>
 <div class="body">
 <div class="field">
 <label for="f-order-number">受注番号<span class="req">必須</span></label>
 <input id="f-order-number" data-field="orderNumber" type="text" maxlength="40" placeholder="例）123456-20261221-00000001" autocomplete="off" required aria-required="true">
-<p class="field-note">未入力のままでは、入稿データを保存できません。</p>
+<p class="field-note">未入力のままでは、注文データを保存できません。</p>
 </div>
 </div>
 </section>
@@ -634,7 +625,7 @@ html { scroll-behavior: auto;}
 </div>
 
 <div class="char-limits" id="char-limits" aria-live="polite"></div>
-<p class="preview-note">※プレビューは完成イメージです。実際のデザインとは多少異なる場合があります。破線は縁から約12mmの安全範囲の目安で、破線自体は印刷されません。写真・文字・装飾はこの内側に収まり、背景は全面に印刷されます。お写真は枠いっぱいに表示され、位置や大きさはそのまま制作に使われます。</p>
+<p class="preview-note">※プレビューは完成イメージです。実際のデザインとは多少異なる場合があります。破線は縁から約12mmの安全範囲の目安で、破線自体は印刷されません。写真・文字・装飾はこの内側に収まり、背景は全面に印刷されます。お写真は枠いっぱいに表示され、位置や大きさは制作の参考にします。</p>
 
 <div class="status" id="status">
 <div class="status-row">
@@ -652,7 +643,7 @@ html { scroll-behavior: auto;}
 <div class="actions">
 <button type="button" class="btn btn-primary btn-wide" data-action="export-zip">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
-入稿データを保存（1ファイル）
+注文データを保存（1ファイル）
 </button>
 <button type="button" class="btn btn-secondary btn-wide" data-action="share-zip" id="share-zip-btn">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>
@@ -667,15 +658,7 @@ html { scroll-behavior: auto;}
 プレビュー画像を保存
 </button>
 </div>
-<p class="actions-note">完成したら「入稿データを保存」で1つのファイル（ZIP）にして送ってください。そのまま印刷できる高画質の印刷用データ（F3・300dpi）に加えて、写真の元データ・配置・文字もすべて入っています。<strong>保存したら、ファイルの場所と送り方を画面でご案内します</strong>ので、ファイルがどこに行ったか分からなくなっても大丈夫です。「送る（共有）」を押すと共有画面が開くので、メールを選ぶとファイルが添付された状態で送れます（共有が使えない場合は、保存＋案内の形になります）。入稿データはメールに添付して送ってください。「入力内容をコピー」と「プレビュー画像を保存」は、確認用です。</p>
-<div class="seller-box" id="seller-box">
-<h3>販売者用：入稿データの読み込み・印刷</h3>
-<p>受け取った入稿データ（ZIP）の中の「印刷用データ_…png」が、そのまま印刷できる完成データです（F3・300dpi、実寸で開きます）。写真の位置や文字を直したいときだけ、ZIPをここで開いて修正してから書き出してください。</p>
-<div class="seller-btns">
-<button type="button" class="btn btn-secondary" data-action="import-zip">入稿データを開く</button>
-<button type="button" class="btn btn-secondary" data-action="print-png">印刷用PNG（300dpi）</button>
-</div>
-</div>
+<p class="actions-note">完成したら「注文データを保存」で1つのファイル（ZIP）にして送ってください。ZIPには、確認用のプレビュー画像、写真の元データ、配置・文字の入力内容が入っています。最終の制作データは当店で作成します。<strong>保存したら、ファイルの場所と送り方を画面でご案内します</strong>ので、ファイルがどこに行ったか分からなくなっても大丈夫です。「送る（共有）」を押すと共有画面が開くので、メールを選ぶとファイルが添付された状態で送れます（共有が使えない場合は、保存＋案内の形になります）。注文データはメールに添付して送ってください。「入力内容をコピー」と「プレビュー画像を保存」は、確認用です。</p>
 </div>
 </section>
 
@@ -685,7 +668,7 @@ html { scroll-behavior: auto;}
 <div>
 <section class="card">
 <h2><span class="num">1</span>月齢ごとのお写真を選ぶ</h2>
-<p class="hint">「まとめて写真を選ぶ」で複数枚を一度に入れられます。空いている枠に0ヶ月から順に入り、すでに入っている枠は上書きされません。入れたあとは、写真を長押し（または右上のつまみ）して別の枠へドラッグすると入れ替えできます。印刷用に写真は枠いっぱいに表示されるので、ドラッグ／ピンチで位置を合わせてください。写真をタップすると大きく調整でき、左右に傾けることもできます。</p>
+<p class="hint">「まとめて写真を選ぶ」で複数枚を一度に入れられます。空いている枠に0ヶ月から順に入り、すでに入っている枠は上書きされません。入れたあとは、写真を長押し（または右上のつまみ）して別の枠へドラッグすると入れ替えできます。写真は枠いっぱいに表示されるので、ドラッグ／ピンチで位置を合わせてください。写真をタップすると大きく調整でき、左右に傾けることもできます。</p>
 <div class="body">
 <button type="button" class="btn btn-primary bulk-btn" id="bulk-btn">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5.5-5.5 3 3L17 11l3 3.5"/></svg>
@@ -759,7 +742,7 @@ html { scroll-behavior: auto;}
 <nav class="mobile-bar" aria-label="操作">
 <button type="button" data-action="to-preview">プレビュー</button>
 <button type="button" data-action="download">画像を保存</button>
-<button type="button" class="primary" data-action="export-zip">入稿データを保存</button>
+<button type="button" class="primary" data-action="export-zip">注文データを保存</button>
 </nav>
 
 <div class="editor-overlay" id="editor-overlay">
@@ -795,11 +778,11 @@ html { scroll-behavior: auto;}
 <div class="guide-overlay" id="guide-overlay">
 <div class="guide-sheet" role="dialog" aria-modal="true" aria-labelledby="guide-title">
 <h2 id="guide-title">保存できました。送り方のご案内</h2>
-<p class="guide-lead" id="guide-lead">入稿データのファイルを保存しました。下の「送る（共有）」ボタンを押すと共有画面が開くので、メールを選んで添付して送ってください。保存したファイルから送る場合は、次の手順でお願いします。</p>
+<p class="guide-lead" id="guide-lead">注文データのファイルを保存しました。下の「送る（共有）」ボタンを押すと共有画面が開くので、メールを選んで添付して送ってください。保存したファイルから送る場合は、次の手順でお願いします。</p>
 <div class="guide-file">ファイル名<strong id="guide-filename"></strong></div>
 <ol class="guide-steps">
-<li>保存したファイルは、iPhoneの<b>「ファイル」アプリ</b>の中の<b>「ダウンロード」</b>に入っています。ファイル名は<b>「入稿データ」</b>から始まる名前です。上のファイル名と同じものを選んでください。</li>
-<li>この入稿データファイルを<b>メールに添付して</b>送ってください。下の「送る（共有）」ボタンからメールを選ぶと、ファイルが添付された状態で送れます。保存したファイルから送る場合は、メール作成画面で上のファイル名のファイルを添付してください。</li>
+<li>保存したファイルは、iPhoneの<b>「ファイル」アプリ</b>の中の<b>「ダウンロード」</b>に入っています。ファイル名は<b>「注文データ」</b>から始まる名前です。上のファイル名と同じものを選んでください。</li>
+<li>この注文データファイルを<b>メールに添付して</b>送ってください。下の「送る（共有）」ボタンからメールを選ぶと、ファイルが添付された状態で送れます。保存したファイルから送る場合は、メール作成画面で上のファイル名のファイルを添付してください。</li>
 </ol>
 <p class="guide-android">楽天の問い合わせでは、このファイル（ZIP）を添付できない場合があります。その場合はメールに添付して送ってください。Androidをお使いの場合は、ファイルは「ダウンロード」フォルダに入っています。</p>
 <p class="guide-missing" id="guide-missing"></p>
@@ -814,7 +797,6 @@ html { scroll-behavior: auto;}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="file-input" accept="image/*" hidden>
 <input type="file" id="bulk-input" accept="image/*" multiple hidden>
-<input type="file" id="zip-input" accept=".zip,application/zip,application/x-zip-compressed" hidden>
 
 <script>
 (function () {
@@ -2066,32 +2048,7 @@ ctx.fillText(MONTHS[i], fx + cellW / 2, fy + cellPhotoH + labelH / 2 + 0.2 * u);
 
 }
 
-/* Insert a pHYs chunk so print software opens the PNG at its real
-physical size (F3) instead of assuming 72dpi. crc32 is defined below. */
-function withPngDpi(blob, dpi) {
-return blob.arrayBuffer().then(function (buf) {
-var bytes = new Uint8Array(buf);
-if (bytes.length < 33 || bytes[0] !== 0x89 || bytes[1] !== 0x50 || bytes[2] !== 0x4E || bytes[3] !== 0x47) return blob;
-var ihdrLen = new DataView(buf).getUint32(8);
-var insertAt = 8 + 12 + ihdrLen; // signature + IHDR chunk
-if (insertAt > bytes.length) return blob;
-var ppm = Math.round(dpi / 0.0254);
-var chunk = new Uint8Array(21);
-var dv = new DataView(chunk.buffer);
-dv.setUint32(0, 9);
-chunk.set([0x70, 0x48, 0x59, 0x73], 4); // "pHYs"
-dv.setUint32(8, ppm);
-dv.setUint32(12, ppm);
-chunk[16] = 1; // unit: metre
-dv.setUint32(17, crc32(chunk.subarray(4, 17)));
-var out = new Uint8Array(bytes.length + chunk.length);
-out.set(bytes.subarray(0, insertAt), 0);
-out.set(chunk, insertAt);
-out.set(bytes.subarray(insertAt), insertAt + chunk.length);
-return new Blob([out], { type: "image/png" });
-}).catch(function () { return blob; });
-}
-function renderBlob(width, height, dpi) {
+function renderBlob(width, height) {
 return new Promise(function (resolve, reject) {
 var finish = function () {
 var prevW = W, prevH = H, prevK = DRAW_K;
@@ -2102,7 +2059,7 @@ var ctx = canvas.getContext("2d");
 drawMemorial(ctx);
 W = prevW; H = prevH; DRAW_K = prevK;
 canvas.toBlob(function (blob) {
-if (blob) resolve(dpi ? withPngDpi(blob, dpi) : blob);
+if (blob) resolve(blob);
 else reject(new Error("render failed"));
 }, "image/png");
 };
@@ -2129,9 +2086,6 @@ return requirements().filter(function (r) { return !r.done; }).length;
 function previewSize() {
 return [1320, 1638];
 }
-function printSize() {
-return [2600, 3228];
-}
 function doDownload() {
 var size = previewSize();
 renderBlob(size[0], size[1]).then(function (blob) {
@@ -2142,23 +2096,11 @@ toast(missing > 0
 : "プレビュー画像を保存しました");
 }).catch(function () { toast("画像を作れませんでした"); });
 }
-function doPrintPng() {
-toast("印刷用PNGを作成しています…");
-var size = printSize();
-renderBlob(size[0], size[1], 300).then(function (blob) {
-downloadBlob(blob, canvasName() + "_印刷用_F3_300dpi.png");
-var missing = missingCount();
-toast(missing > 0
-? "印刷用PNGを保存しました（未入力が" + missing + "件あります）"
-: "印刷用PNG（" + size[0] + "×" + size[1] + "px）を保存しました");
-}).catch(function () { toast("印刷用PNGを作れませんでした"); });
-}
 
-/* ---------- order data ZIP (export / import) ----------
-One file holding everything: a print-ready PNG (F3, 300dpi, real
-physical size embedded) the seller can print as-is, plus the original
-photos, each frame's position/zoom and the text fields, so the order
-can still be reopened and adjusted here if a correction is needed. */
+/* ---------- order data ZIP (export) ----------
+   One file holding a confirmation preview image, the original
+   photos, each frame position/zoom and the text fields.
+   Final artwork is made separately in Illustrator. */
 var ALL_KEYS = MONTHS.map(function (_, i) { return "month-" + i; });
 
 var CRC_TABLE = null;
@@ -2258,8 +2200,8 @@ var file = new File([blob], filename, { type: "application/zip" });
 if (!canShareFile(file)) return Promise.reject(new Error("share-unsupported"));
 return navigator.share({
 files: [file],
-title: "入稿データ",
-text: "1歳メモリアルキャンバスの入稿データです。添付ファイルをご確認ください。"
+title: "注文データ",
+text: "1歳メモリアルキャンバスの注文データです。添付ファイルをご確認ください。"
 });
 }
 function showSendGuide(filename, missing, saved) {
@@ -2267,8 +2209,8 @@ $("#guide-title").textContent = saved === false
 ? "送り方のご案内"
 : "保存できました。送り方のご案内";
 $("#guide-lead").textContent = saved === false
-? "下の「送る（共有）」ボタンを押すと共有画面が開くので、メールを選んで添付して送ってください。ファイルを保存してから送る場合は、「入稿データを保存」を押して、次の手順でお願いします。"
-: "入稿データのファイルを保存しました。下の「送る（共有）」ボタンを押すと共有画面が開くので、メールを選んで添付して送ってください。保存したファイルから送る場合は、次の手順でお願いします。";
+? "下の「送る（共有）」ボタンを押すと共有画面が開くので、メールを選んで添付して送ってください。ファイルを保存してから送る場合は、「注文データを保存」を押して、次の手順でお願いします。"
+: "注文データのファイルを保存しました。下の「送る（共有）」ボタンを押すと共有画面が開くので、メールを選んで添付して送ってください。保存したファイルから送る場合は、次の手順でお願いします。";
 $("#guide-filename").textContent = filename;
 var miss = $("#guide-missing");
 if (missing > 0) {
@@ -2294,7 +2236,7 @@ $("#guide-overlay").classList.remove("open");
 /* -> Promise<{ blob, filename, missing }> or null when nothing to save yet */
 function buildOrderZip() {
 if (!fields.orderNumber) {
-toast("受注番号を入力してください。未入力では入稿データを保存できません");
+toast("受注番号を入力してください。未入力では注文データを保存できません");
 var orderInput = $("#f-order-number");
 if (orderInput) {
 orderInput.scrollIntoView({ behavior: "smooth", block: "center"});
@@ -2307,11 +2249,11 @@ if (present.length === 0 && !fields.kanji) {
 toast("写真やお名前を入れてから保存してください");
 return null;
 }
-toast("入稿データを作成しています…");
-var size = printSize();
+toast("注文データを作成しています…");
+var size = previewSize();
 var namePart = fields.kanji ? "_" + fields.kanji.replace(/[\s\/\\:*?"<>|]+/g, "") : "";
-var printName = "印刷用データ_" + canvasName() + namePart + "_F3_300dpi.png";
-return renderBlob(size[0], size[1], 300).then(function (printPng) {
+var previewName = "プレビュー_" + canvasName() + namePart + ".png";
+return renderBlob(size[0], size[1]).then(function (previewPng) {
 var photoEntries = present.map(function (key) {
 var photo = photoOf(key);
 return {
@@ -2328,10 +2270,10 @@ format: "baby-canvas-order",
 version: 2,
 createdAt: new Date().toISOString(),
 mode: "memorial",
-print: {
-file: printName,
-width: size[0], height: size[1], dpi: 300,
-sizeMm: "220x273"
+preview: {
+file: previewName,
+width: size[0], height: size[1],
+note: "confirmation only; final artwork is made separately"
 },
 design: {
 number: designIndex(memDesign) + 1, id: memDesign,
@@ -2348,14 +2290,12 @@ height1y: fields.height1y, weight1y: fields.weight1y
 },
 photos: photoEntries
 };
-var orderText = copyText() + "\n\n【印刷用データ】\n" +
-"「" + printName + "」がそのまま印刷できる完成データです（F3 " +
-"220×273mm・縦向き" +
-"、300dpi、" + size[0] + "×" + size[1] + "px）。\n" +
-"修正が必要な場合は、このZIPを注文プレビュー画面の「販売者用：入稿データを開く」で読み込むと、配置や文字を直して書き出し直せます。\n";
+var orderText = copyText() + "\n\n【プレビュー画像】\n" +
+"「" + previewName + "」は仕上がりイメージの確認用です。最終の制作データではありません。\n" +
+"制作は、写真の元データと入力内容をもとに当店で行います。\n";
 var files = [
-{ name: printName, blob: printPng },
-{ name: "入稿内容.txt", blob: new Blob([orderText], { type: "text/plain;charset=utf-8" }) },
+{ name: previewName, blob: previewPng },
+{ name: "注文内容.txt", blob: new Blob([orderText], { type: "text/plain;charset=utf-8" }) },
 { name: "data.json", blob: new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }) }
 ];
 present.forEach(function (key, i) {
@@ -2365,7 +2305,7 @@ return makeZip(files);
 }).then(function (zip) {
 return {
 blob: zip,
-filename: "入稿データ_" + canvasName() + namePart + ".zip",
+filename: "注文データ_" + canvasName() + namePart + ".zip",
 missing: missingCount()
 };
 });
@@ -2381,7 +2321,7 @@ function exportZip() {
 var job = buildOrderZip();
 if (!job) return;
 job.then(saveAndGuide)
-.catch(function () { toast("入稿データを作れませんでした"); });
+.catch(function () { toast("注文データを作れませんでした"); });
 }
 
 function shareZip() {
@@ -2400,141 +2340,10 @@ return;
 fall back to saving the file, then guide + share from the guide */
 saveAndGuide(order);
 });
-}).catch(function () { toast("入稿データを作れませんでした"); });
+}).catch(function () { toast("注文データを作れませんでした"); });
 }
 
-function mimeForName(name) {
-var ext = (name.split(".").pop() || "").toLowerCase();
-if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
-if (ext === "png") return "image/png";
-if (ext === "webp") return "image/webp";
-if (ext === "gif") return "image/gif";
-if (ext === "json") return "application/json";
-if (ext === "txt") return "text/plain";
-return "application/octet-stream";
-}
 /* -> Promise<Map<name, Blob>> ; supports stored + deflate entries */
-function readZip(file) {
-return file.arrayBuffer().then(function (buf) {
-var view = new DataView(buf);
-var eocd = -1;
-for (var i = buf.byteLength - 22; i >= 0 && i >= buf.byteLength - 22 - 65536; i--) {
-if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-}
-if (eocd < 0) throw new Error("not a zip");
-var count = view.getUint16(eocd + 10, true);
-var pos = view.getUint32(eocd + 16, true);
-var decoder = new TextDecoder();
-var jobs = [];
-for (var n = 0; n < count; n++) {
-if (view.getUint32(pos, true) !== 0x02014b50) throw new Error("bad zip");
-var method = view.getUint16(pos + 10, true);
-var compSize = view.getUint32(pos + 20, true);
-var nameLen = view.getUint16(pos + 28, true);
-var extraLen = view.getUint16(pos + 30, true);
-var commentLen = view.getUint16(pos + 32, true);
-var localOffset = view.getUint32(pos + 42, true);
-var name = decoder.decode(new Uint8Array(buf, pos + 46, nameLen));
-var localNameLen = view.getUint16(localOffset + 26, true);
-var localExtraLen = view.getUint16(localOffset + 28, true);
-var dataStart = localOffset + 30 + localNameLen + localExtraLen;
-var comp = new Uint8Array(buf, dataStart, compSize);
-jobs.push({ name: name, method: method, comp: comp });
-pos += 46 + nameLen + extraLen + commentLen;
-}
-var map = new Map();
-return Promise.all(jobs.map(function (job) {
-var blobPromise;
-if (job.method === 0) {
-blobPromise = Promise.resolve(new Blob([job.comp], { type: mimeForName(job.name) }));
-} else if (job.method === 8 && typeof DecompressionStream !== "undefined") {
-var stream = new Blob([job.comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-blobPromise = new Response(stream).blob().then(function (b) {
-return new Blob([b], { type: mimeForName(job.name) });
-});
-} else {
-blobPromise = Promise.reject(new Error("unsupported zip entry"));
-}
-return blobPromise.then(function (blob) { map.set(job.name, blob); });
-})).then(function () { return map; });
-});
-}
-function loadPhotoBlob(blob) {
-return new Promise(function (resolve, reject) {
-var url = URL.createObjectURL(blob);
-var img = new Image();
-img.onload = function () { resolve({ url: url, img: img }); };
-img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("image load failed")); };
-img.src = url;
-});
-}
-function importZip(file) {
-if (!file) return;
-toast("入稿データを読み込んでいます…");
-readZip(file).then(function (map) {
-var dataName = null;
-map.forEach(function (_, name) {
-if (name === "data.json" || /\/data\.json$/.test(name)) dataName = name;
-});
-if (!dataName) throw new Error("data.json missing");
-var prefix = dataName.slice(0, dataName.length - "data.json".length);
-return map.get(dataName).text().then(function (text) {
-var data = JSON.parse(text);
-if (!data || data.format !== "baby-canvas-order" || (data.mode && data.mode !== "memorial")) throw new Error("unknown format");
-var entries = (data.photos || []).filter(function (entry) {
-return ALL_KEYS.indexOf(entry.key) >= 0 && map.has(prefix + entry.file);
-});
-return Promise.all(entries.map(function (entry) {
-var blob = map.get(prefix + entry.file);
-return loadPhotoBlob(blob).then(function (loaded) {
-return { entry: entry, blob: blob, url: loaded.url, img: loaded.img };
-});
-})).then(function (loadedPhotos) {
-ALL_KEYS.forEach(function (key) {
-var old = photoOf(key);
-if (old) URL.revokeObjectURL(old.url);
-setPhoto(key, null);
-});
-loadedPhotos.forEach(function (loaded) {
-setPhoto(loaded.entry.key, {
-url: loaded.url, img: loaded.img, name: loaded.entry.name,
-file: loaded.blob,
-zoom: loaded.entry.zoom || 1, cx: loaded.entry.cx || 0, cy: loaded.entry.cy || 0, angle: loaded.entry.angle || 0
-});
-});
-Object.keys(fields).forEach(function (key) {
-fields[key] = (data.fields && data.fields[key]) || "";
-$$('[data-field="' + key + '"]').forEach(function (input) {
-input.value = fields[key];
-});
-});
-if (data.design && data.design.id) setDesign(data.design.id, true);
-ALL_KEYS.forEach(refreshPhotoUI);
-updatePreview();
-updateStatus();
-requestAnimationFrame(applyAllTransforms);
-$("#preview-section").scrollIntoView({ behavior: "smooth", block: "start" });
-toast("入稿データを読み込みました。位置や文字を修正できます");
-});
-});
-}).catch(function () {
-toast("このファイルは読み込めませんでした。入稿データ（ZIP）を選んでください");
-});
-}
-var zipInput = $("#zip-input");
-zipInput.addEventListener("change", function () {
-if (zipInput.files && zipInput.files[0]) importZip(zipInput.files[0]);
-zipInput.value = "";
-});
-var sellerBox = $("#seller-box");
-["dragenter", "dragover"].forEach(function (ev) {
-sellerBox.addEventListener(ev, function (e) { e.preventDefault(); });
-});
-sellerBox.addEventListener("drop", function (e) {
-e.preventDefault();
-var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-if (f) importZip(f);
-});
 
 /* ---------- sample ---------- */
 function fillSample() {
@@ -2579,8 +2388,6 @@ if (action === "copy") doCopy();
 else if (action === "download") doDownload();
 else if (action === "export-zip") exportZip();
 else if (action === "share-zip") shareZip();
-else if (action === "import-zip") zipInput.click();
-else if (action === "print-png") doPrintPng();
 else if (action === "sample") fillSample();
 else if (action === "to-preview") {
 $("#preview-section").scrollIntoView({ behavior: "smooth", block: "start"});
